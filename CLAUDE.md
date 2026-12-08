@@ -17,7 +17,11 @@ os dados de saúde chegam via Intervals.icu). Sem aba de nutrição, por decisã
 - `src/screens/` — Hoje (hero estilo RECOMP), Sessao, Corrida, Historico, Recuperacao
 - `src/theme.css` — tema industrial escuro, grão em SVG, Archivo Variable (wdth 118 display / 78 labels)
 
-## Regras que vieram do app antigo (não perder)
+## Programa vigente desde 08/12/2026
+- ABC flexível, sem meta obrigatória semanal; A/C priorizam superiores, B manutenção. Três séries de trabalho por exercício, seis exercícios por ficha, cerca de 45 minutos. D/E ficam disponíveis apenas para recuperar sessões antigas.
+- Sessões novas registram o nome e programaABC; antigas mantêm fichas e nomes legados.
+
+## Regras históricas que vieram do app antigo (não perder; divisão anterior ao ABC)
 - **Split trocado em 02/09/2026** para Superior/Inferior, 4 dias estruturais: Seg Superior A + corrida curta · Ter Inferior A (pesado, joelho) + corrida curta (nunca longa) · Qua descanso ou longa (alterna c/ Qui) · Qui Superior B + corrida · Sex parada total · Sáb Inferior B (leve) · Dom descanso. Não existe mais "3 reais + 1 bônus", ver `project-treino-hub-programa-atual` na memória do Claude Code.
 - **Fila deslizante (14/08/2026):** o treino do dia é sempre o POSTERIOR ao último concluído (A→B→C→D→A desde 02/09/2026; antes A→B→C→A com D voltando pra A), nunca letra fixa por dia da semana. O calendário só define SE o dia é de musculação, corrida ou descanso, não QUAL treino. `proximaLetra()` em programa.ts
 - Nada de travar tela por dia. A tela Hoje lista **os 4 treinos sempre clicáveis**, todos

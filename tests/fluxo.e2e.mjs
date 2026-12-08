@@ -86,8 +86,8 @@ await page.evaluate(async ({stamp})=>{
  await db.syncQueue.add({tipo:'strava_sessao',payload:JSON.stringify({sessaoId:id,treino:'A'}),criadoEm:stamp,tentativas:0,ultimoErro:null})
 },{stamp})
 await page.getByRole('button',{name:'Hoje',exact:true}).click()
-await expect(page.getByText('Meta semanal: 1/4 treinos de força',{exact:true})).toBeVisible()
-await expect(page.getByText(/Treino E: 1 bônus feitos/)).toBeVisible()
+await expect(page.getByText('Esta semana: 2 treinos de força',{exact:true})).toBeVisible()
+await expect(page.locator('.treino-opcao')).toHaveCount(3)
 const monday=new Date(d);monday.setHours(0,0,0,0)
 expect(after < monday.getTime()/1000).toBe(true)
 const r=await page.evaluate(async()=>{

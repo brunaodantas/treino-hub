@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { EXERCICIOS, nomeTreino, repsNum, type LetraTreino } from '../logic/programa'
+import { EXERCICIOS, EXERCICIOS_LEGADO, nomeTreino, repsNum, type LetraTreino } from '../logic/programa'
 import { COR_TREINO } from '../logic/cores'
 import { db } from '../db/schema'
 
 interface Props {
   letra: LetraTreino
   sessaoId: number
+  legado?: boolean
   onFim: () => void
 }
 
@@ -28,8 +29,8 @@ function fmt(seg: number): string {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-export default function Sessao({ letra, sessaoId, onFim }: Props) {
-  const exercicios = EXERCICIOS[letra]
+export default function Sessao({ letra, sessaoId, legado = false, onFim }: Props) {
+  const exercicios = (legado ? EXERCICIOS_LEGADO : EXERCICIOS)[letra]
   const cor = COR_TREINO[letra]
   const totalSets = exercicios.reduce((s, e) => s + e.series, 0)
 
@@ -168,7 +169,8 @@ export default function Sessao({ letra, sessaoId, onFim }: Props) {
       </header>
 
       <div className="wrap" style={{ paddingBottom: restAlvo ? 120 : 24 }}>
-        <div className="eyebrow" style={{ marginBottom: 4 }}>{nomeTreino(letra)}</div>
+        <div className="eyebrow" style={{ marginBottom: 4 }}>{nomeTreino(letra, legado)}</div>
+        {!legado && <p className="g-nota">Cerca de 45 min com aquecimento e transições. Técnica controlada, carga confortável, sem pressa e sem forçar até a falha. No treino B, use apenas movimentos e amplitudes liberados pelo profissional de saúde. Pare se houver dor, instabilidade ou piora de sintomas; não force para completar a ficha.</p>}
 
         {exercicios.map((e) => {
           const feitasEx = Array.from({ length: e.series }, (_, i) => feitas.has(`${e.nome}|${i + 1}`))
@@ -177,7 +179,7 @@ export default function Sessao({ letra, sessaoId, onFim }: Props) {
           return (
             <div key={e.nome} className={`ex-card${completo ? ' completo' : ''}`}>
               <div className="ex-nome">{e.nome}</div>
-              {potenciaSugerida[letra]?.[e.nome] && (
+              {legado && potenciaSugerida[letra]?.[e.nome] && (
                 <div className="ex-potencia" role="note">
                   <strong>⚡ POTÊNCIA · sugestão opcional</strong>
                   <span>{potenciaSugerida[letra][e.nome]}</span>

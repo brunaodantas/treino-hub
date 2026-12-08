@@ -7,6 +7,7 @@ export interface Sessao {
   id?: number
   treino: LetraTreino | null // null = importada sem letra identificável
   nome?: string
+  programaABC?: boolean // ausente nas sessões históricas
   iniciadaEm: string // ISO
   finalizadaEm: string | null
   volumeKg: number

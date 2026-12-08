@@ -1,4 +1,4 @@
-// Programa vigente desde 02/09/2026 — Superior/Inferior, 4 dias fixos (Seg/Ter/Qui/Sáb).
+// Programa legado de 02/09/2026; ABC flexível desde 08/12/2026 — Superior/Inferior, 4 dias fixos (Seg/Ter/Qui/Sáb).
 // Substituiu o split A/B/C/D (peito·ombro·tríceps / costas·bíceps / perna / peito·ombro 2ª dose)
 // vigente de 29/07 a 01/09/2026, trocado por cansaço de rotina, não por problema técnico.
 // Letras mantidas (A/B/C/D) para não quebrar o resto do app, mas o conteúdo mudou:
@@ -7,10 +7,10 @@
 
 export type Bloco = 'BASE' | 'ACESS' | 'CORE'
 export type LetraTreino = 'A' | 'B' | 'C' | 'D' | 'E'
-export type TreinoBase = Exclude<LetraTreino, 'E'>
-export const META_SEMANAL = 4
-export const TREINOS_BASE: TreinoBase[] = ['A', 'B', 'C', 'D']
-export const BONUS_DIAS = [3, 5] // quarta ou sexta; escolha livre sem obrigação
+export type TreinoBase = 'A' | 'B' | 'C'
+export const META_SEMANAL = 3 // referência de um ciclo, não obrigação
+export const TREINOS_BASE: TreinoBase[] = ['A', 'B', 'C']
+export const BONUS_DIAS: number[] = [] // sem dias fixos
 
 export interface Exercicio {
   nome: string
@@ -29,7 +29,7 @@ const ex = (
   pesoAtual: number, pesoProg: number, bloco: Bloco,
 ): Exercicio => ({ nome, series, reps, pesoAtual, pesoProg, bloco, descanso: DESCANSO_BLOCO[bloco] })
 
-export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
+export const EXERCICIOS_LEGADO: Record<LetraTreino, Exercicio[]> = {
   // Superior A — compostos, um exercício de cada grupo (peito·costas·ombro·bíceps·tríceps),
   // pra fechar 2x/semana em tudo junto com Superior B. Reajustado em 02/09/2026.
   A: [
@@ -82,7 +82,7 @@ export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
   ],
 }
 
-export const ROTULOS: Record<LetraTreino, string> = {
+export const ROTULOS_LEGADO: Record<LetraTreino, string> = {
   A: 'Superior A · Peito · Costas · Ombro',
   B: 'Inferior A · Perna (pesado)',
   C: 'Superior B · Ombro · Braços',
@@ -90,16 +90,53 @@ export const ROTULOS: Record<LetraTreino, string> = {
   E: 'Bônus opcional · Ombros · Braços',
 }
 
-/** Nome completo, usado em toda a interface: "Treino A · Peito · Ombro · Tríceps" */
-export function nomeTreino(letra: LetraTreino): string {
-  return `Treino ${letra} · ${ROTULOS[letra]}`
+// ABC flexível: seis exercícios, três séries de trabalho por exercício.
+export const DESCANSO_ABC: Record<Bloco, number> = { BASE: 120, ACESS: 90, CORE: 60 }
+const abc = (nome: string, reps: string, pesoAtual: number, bloco: Bloco): Exercicio =>
+  ({ nome, series: 3, reps, pesoAtual, pesoProg: 0, bloco, descanso: DESCANSO_ABC[bloco] })
+
+export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
+  ...EXERCICIOS_LEGADO,
+  A: [
+    abc('Supino Reto Halter', '8-10', 20, 'BASE'),
+    abc('Crucifixo Máquina (Peck Deck)', '12-15', 35, 'ACESS'),
+    abc('Desenvolvimento Ombro Máquina', '10-12', 30, 'BASE'),
+    abc('Elevação Lateral Halter', '12-15', 8, 'ACESS'),
+    abc('Rosca Direta Polia', '12-15', 25, 'ACESS'),
+    abc('Tríceps Corda Barra', '12-15', 50, 'ACESS'),
+  ],
+  B: [
+    abc('Leg Press Horizontal', '12-15', 100, 'BASE'),
+    abc('Cadeira Flexora', '12-15', 41, 'BASE'),
+    abc('Panturrilha Sentado', '15-20', 50, 'ACESS'),
+    abc('Puxada Alta Polia', '10-12', 45, 'BASE'),
+    abc('Remada Sentada c/ Pegada V', '10-12', 45, 'BASE'),
+    abc('Prancha', '40s', 0, 'CORE'),
+  ],
+  C: [
+    abc('Supino Inclinado Máquina', '10-12', 40, 'BASE'),
+    abc('Crucifixo Máquina (Peck Deck)', '12-15', 35, 'ACESS'),
+    abc('Desenvolvimento Ombro Máquina', '10-12', 30, 'BASE'),
+    abc('Elevação Lateral Halter', '12-15', 8, 'ACESS'),
+    abc('Rosca Martelo Halter', '10-12', 14, 'ACESS'),
+    abc('Tríceps Francês Polia', '10-12', 25, 'ACESS'),
+  ],
 }
 
-// ── Agenda revisada: 4 dias fixos + 1 bônus opcional ─────────────────────────
-// Segunda A (corrida intervalada à noite); terça B (caminhada de manhã);
-// quarta descanso ou bônus; quinta C (caminhada de manhã);
-// sexta corrida intervalada 1:1 e, eventualmente, bônus E;
-// sábado D leve; domingo recuperação. Corrida sempre ajustável ao joelho.
+export const ROTULOS: Record<LetraTreino, string> = {
+  ...ROTULOS_LEGADO,
+  A: 'ABC · Peito · Ombros · Braços A',
+  B: 'ABC · Pernas · Costas · Core (manutenção)',
+  C: 'ABC · Peito · Ombros · Braços C',
+}
+
+/** Nome completo, usado em toda a interface: "Treino A · Peito · Ombro · Tríceps" */
+export function nomeTreino(letra: LetraTreino, legado = false): string {
+  return `Treino ${letra} · ${(legado ? ROTULOS_LEGADO : ROTULOS)[letra]}`
+}
+
+// ── Agenda flexível ─────────────────────────
+// Corrida independente da sequência de força; não há dias obrigatórios.
 
 export type TipoDia = 'treino' | 'corrida' | 'descanso'
 
@@ -117,15 +154,14 @@ export interface PlanoDia {
 }
 
 // weekday JS: 0=Dom … 6=Sáb
-export const PLANO_SEMANA: Record<number, PlanoDia> = {
-  1: { tipo: 'treino', treino: 'A', eventual: false, corrida: { tipo: 'Intervalada 1:1', duracao: 'ajustável', descricao: 'À noite, academia ou rua. Ajuste à recuperação.' } },
-  2: { tipo: 'treino', treino: 'B', eventual: false, corrida: { tipo: 'Caminhada', duracao: 'pela manhã', descricao: 'Sem corrida longa junto da perna; respeite o joelho.' } },
-  3: { tipo: 'descanso', treino: null, eventual: true, corrida: null },
-  4: { tipo: 'treino', treino: 'C', eventual: false, corrida: { tipo: 'Caminhada', duracao: 'pela manhã', descricao: 'Atividade habitual; controle fadiga para o fim de semana.' } },
-  5: { tipo: 'corrida', treino: null, eventual: true, corrida: { tipo: 'Intervalada 1:1', duracao: 'ajustável', descricao: 'Rua ou academia. Musculação apenas se optar pelo bônus.' } },
-  6: { tipo: 'treino', treino: 'D', eventual: false, corrida: null },
-  0: { tipo: 'descanso', treino: null, eventual: false, corrida: null },
-}
+export const PLANO_SEMANA: Record<number, PlanoDia> = Object.fromEntries(
+  Array.from({ length: 7 }, (_, dia) => [dia, {
+    tipo: 'descanso', treino: null, eventual: true, corrida: {
+      tipo: 'Livre / opcional', duracao: 'ajustável',
+      descricao: 'Só se estiver recuperado; evite corrida longa junto ao treino de manutenção de pernas.',
+    },
+  } satisfies PlanoDia]),
+)
 
 export const DIAS_CURTOS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
 export const DIAS_LONGOS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
@@ -137,13 +173,11 @@ export function planoDoDia(d: Date = new Date()): PlanoDia {
 // ── Fila deslizante ────────────────────────────────────────────────────────────
 // O treino do dia é sempre o POSTERIOR ao último concluído, nunca fixo por dia
 // da semana (decisão de 14/08/2026, mantida na troca de split de 02/09/2026).
-// Ciclo: A (Superior A) → B (Inferior A) → C (Superior B) → D (Inferior B) → A.
-// Como os 4 dias agora são estruturais (não há mais "D eventual"), a fila
-// estabiliza sozinha no mesmo dia da semana se ele treinar sempre Seg/Ter/Qui/Sáb.
-const SUCESSOR: Record<TreinoBase, TreinoBase> = { A: 'B', B: 'C', C: 'D', D: 'A' }
+// Ciclo: A → B → C → A, sem calendário obrigatório.
+const SUCESSOR: Record<TreinoBase, TreinoBase> = { A: 'B', B: 'C', C: 'A' }
 
 export function proximaLetra(ultimoConcluido: LetraTreino | null): LetraTreino {
-  return ultimoConcluido && ultimoConcluido !== 'E' ? SUCESSOR[ultimoConcluido] : 'A'
+  return ultimoConcluido === 'A' || ultimoConcluido === 'B' || ultimoConcluido === 'C' ? SUCESSOR[ultimoConcluido] : 'A'
 }
 
 export function totalSeries(letra: LetraTreino): number {
@@ -156,7 +190,7 @@ export function repsNum(reps: string): number {
   return m ? parseInt(m[0], 10) : 0
 }
 
-/** E nunca entra na fila deslizante: encontrar último treino BASE concluído. */
+/** D/E históricos não entram no ciclo ABC. */
 export function ultimoTreinoBase<T extends { treino: LetraTreino | null }>(sessoes: T[]): TreinoBase | null {
-  return (sessoes.find(s => s.treino !== null && s.treino !== 'E')?.treino as TreinoBase | undefined) ?? null
+  return (sessoes.find(s => s.treino === 'A' || s.treino === 'B' || s.treino === 'C')?.treino as TreinoBase | undefined) ?? null
 }

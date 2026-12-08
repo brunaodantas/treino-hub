@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   nomeTreino, totalSeries, DIAS_LONGOS,
-  META_SEMANAL, type LetraTreino,
+  TREINOS_BASE, type LetraTreino,
 } from '../logic/programa'
 import { COR_TREINO } from '../logic/cores'
 import WeekStrip from '../components/WeekStrip'
@@ -9,7 +9,7 @@ import { db } from '../db/schema'
 import { importarStrava, stravaConectado } from '../sync/strava'
 import { resumoSemanal } from '../logic/metaSemanal'
 
-const LETRAS: LetraTreino[] = ['A', 'B', 'C', 'D', 'E']
+const LETRAS: LetraTreino[] = TREINOS_BASE
 
 // Frase do topo por tipo de dia. Varia com a data (determinístico, não sorteio:
 // abrir o app duas vezes no mesmo dia não troca a frase).
@@ -58,7 +58,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: LetraTreino) => voi
   const cor = 'var(--c-c)'
   const [ultimo, setUltimo] = useState<{ letra: LetraTreino; quando: string } | null>(null)
   const [registrando, setRegistrando] = useState(false)
-  const [minutos, setMinutos] = useState('30')
+  const [minutos, setMinutos] = useState('45')
   const [aviso, setAviso] = useState('')
   const [feitosSemana, setFeitosSemana] = useState({ base: 0, bonus: 0 })
   const [statusSync, setStatusSync] = useState('')
@@ -68,7 +68,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: LetraTreino) => voi
   const carregarUltimo = () =>
     db.sessoes
       .orderBy('iniciadaEm').reverse()
-      .filter((s) => s.finalizadaEm !== null && s.treino !== null && s.treino !== 'E')
+      .filter((s) => s.finalizadaEm !== null && s.programaABC === true && s.treino !== null && LETRAS.includes(s.treino))
       .first()
       .then((s) => setUltimo(
         s ? { letra: s.treino as LetraTreino, quando: quando(s.iniciadaEm) } : null,
@@ -115,12 +115,13 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: LetraTreino) => voi
   // treino feito fora do app (esqueceu de abrir, ou treinou sem o celular):
   // grava direto como concluído, sem série a série
   async function registrar(letra: LetraTreino) {
-    const min = Math.max(1, parseInt(minutos, 10) || 30)
+    const min = Math.max(1, parseInt(minutos, 10) || 45)
     const fim = new Date()
     const inicio = new Date(fim.getTime() - min * 60000)
     const sessaoId = await db.sessoes.add({
       treino: letra,
       nome: nomeTreino(letra),
+      programaABC: true,
       iniciadaEm: inicio.toISOString(),
       finalizadaEm: fim.toISOString(),
       volumeKg: 0,
@@ -192,8 +193,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: LetraTreino) => voi
             <span className="txt">
               <span className="nome">{nomeTreino(t)}</span>
               <span className="meta">
-                {totalSeries(t)} séries
-                {t === 'E' && ' · EXTRA OPCIONAL · qualquer dia'}
+                {totalSeries(t)} séries · ~45 min
                 {eUltimo && ` · último treino, ${ultimo.quando}`}
               </span>
             </span>
@@ -208,8 +208,8 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: LetraTreino) => voi
       </button>
       {aviso && <p className="g-nota" style={{ textAlign: 'center' }}>{aviso}</p>}
       <div className="card card-hint" style={{ ['--cor' as string]: 'var(--c-a)', marginTop: 22 }}>
-        <b>Meta semanal: {Math.min(feitosSemana.base, META_SEMANAL)}/{META_SEMANAL} treinos de força</b>
-        <p>Treino E: {feitosSemana.bonus} bônus feitos. É opcional e não altera a sequência A a D.</p>
+        <b>Esta semana: {feitosSemana.base + feitosSemana.bonus} treinos de força</b>
+        <p>ABC flexível: continue de onde parou, sem meta obrigatória por semana. Entre A e C (inclusive ao reiniciar), deixe tempo suficiente para recuperar; não faça superiores em dias consecutivos.</p>
         <p>Inclui treinos de musculação importados do Strava, mesmo sem letra identificada.</p>
         {statusSync && <p role="status">{statusSync}</p>}
       </div>
