@@ -15,7 +15,7 @@ import { importarSeed } from './db/importar'
 import { tratarCallbackStrava } from './sync/strava'
 import { totalSeries, nomeTreino, type LetraTreino } from './logic/programa'
 
-interface SessaoAtiva { letra: LetraTreino; id: number; legado?: boolean }
+interface SessaoAtiva { letra: LetraTreino; id: number; legado?: boolean; abcV1?: boolean }
 
 export default function App() {
   const [aba, setAba] = useState<Aba>('hoje')
@@ -34,7 +34,7 @@ export default function App() {
       if (c) {
         const { letra, id } = JSON.parse(c.valor) as SessaoAtiva
         const s = await db.sessoes.get(id)
-        if (s && s.finalizadaEm === null) setSessao({ letra, id, legado: !s.programaABC })
+        if (s && s.finalizadaEm === null) setSessao({ letra, id, legado: !s.programaABC, abcV1: !!s.programaABC && s.programaABCRevisao !== 2 })
         else await db.config.delete('sessao_ativa')
       }
       setPronto(true)
@@ -46,6 +46,7 @@ export default function App() {
       treino: letra,
       nome: nomeTreino(letra),
       programaABC: true,
+      programaABCRevisao: 2,
       iniciadaEm: new Date().toISOString(),
       finalizadaEm: null,
       volumeKg: 0,
@@ -59,7 +60,7 @@ export default function App() {
   if (!pronto) return null
 
   if (sessao) {
-    return <Sessao letra={sessao.letra} sessaoId={sessao.id} legado={sessao.legado} onFim={() => setSessao(null)} />
+    return <Sessao letra={sessao.letra} sessaoId={sessao.id} legado={sessao.legado} abcV1={sessao.abcV1} onFim={() => setSessao(null)} />
   }
 
   return (

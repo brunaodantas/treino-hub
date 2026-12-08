@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { EXERCICIOS, EXERCICIOS_LEGADO, nomeTreino, repsNum, type LetraTreino } from '../logic/programa'
+import { EXERCICIOS, EXERCICIOS_LEGADO, EXERCICIOS_ABC_V1, duracaoTreino, nomeTreino, repsNum, type LetraTreino } from '../logic/programa'
 import { COR_TREINO } from '../logic/cores'
 import { db } from '../db/schema'
 
@@ -7,6 +7,7 @@ interface Props {
   letra: LetraTreino
   sessaoId: number
   legado?: boolean
+  abcV1?: boolean
   onFim: () => void
 }
 
@@ -29,8 +30,8 @@ function fmt(seg: number): string {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-export default function Sessao({ letra, sessaoId, legado = false, onFim }: Props) {
-  const exercicios = (legado ? EXERCICIOS_LEGADO : EXERCICIOS)[letra]
+export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false, onFim }: Props) {
+  const exercicios = (legado ? EXERCICIOS_LEGADO : abcV1 ? EXERCICIOS_ABC_V1 : EXERCICIOS)[letra]
   const cor = COR_TREINO[letra]
   const totalSets = exercicios.reduce((s, e) => s + e.series, 0)
 
@@ -170,7 +171,7 @@ export default function Sessao({ letra, sessaoId, legado = false, onFim }: Props
 
       <div className="wrap" style={{ paddingBottom: restAlvo ? 120 : 24 }}>
         <div className="eyebrow" style={{ marginBottom: 4 }}>{nomeTreino(letra, legado)}</div>
-        {!legado && <p className="g-nota">Cerca de 45 min com aquecimento e transições. Técnica controlada, carga confortável, sem pressa e sem forçar até a falha. No treino B, use apenas movimentos e amplitudes liberados pelo profissional de saúde. Pare se houver dor, instabilidade ou piora de sintomas; não force para completar a ficha.</p>}
+        {!legado && <p className="g-nota">{duracaoTreino(letra, abcV1)} com aquecimento e transições. Técnica controlada, carga confortável, sem pressa e sem forçar até a falha. No treino B, use apenas movimentos e amplitudes liberados pelo profissional de saúde. Pare se houver dor, instabilidade ou piora de sintomas; não force para completar a ficha.</p>}
 
         {exercicios.map((e) => {
           const feitasEx = Array.from({ length: e.series }, (_, i) => feitas.has(`${e.nome}|${i + 1}`))
@@ -190,6 +191,7 @@ export default function Sessao({ letra, sessaoId, legado = false, onFim }: Props
                 {e.series}×{e.reps} · descanso {e.descanso}s
                 {e.pesoProg > 0 && <> · próx. alvo <span className="alvo">{e.pesoProg} kg</span></>}
               </div>
+              {e.pesoAtual === 0 && e.bloco !== 'CORE' && <p className="g-nota">Informe a carga confortável usada no aparelho; comece leve.</p>}
               <div className="ex-series">
                 {feitasEx.map((feita, i) => (
                   <button
@@ -200,7 +202,7 @@ export default function Sessao({ letra, sessaoId, legado = false, onFim }: Props
                     {i + 1}
                   </button>
                 ))}
-                {e.pesoAtual > 0 && (
+                {(e.pesoAtual > 0 || e.bloco !== 'CORE') && (
                   <input
                     className="peso-edit"
                     type="number"

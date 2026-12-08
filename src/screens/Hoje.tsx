@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  nomeTreino, totalSeries, DIAS_LONGOS,
+  nomeTreino, totalSeries, duracaoTreino, DIAS_LONGOS,
   TREINOS_BASE, type LetraTreino,
 } from '../logic/programa'
 import { COR_TREINO } from '../logic/cores'
@@ -122,6 +122,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: LetraTreino) => voi
       treino: letra,
       nome: nomeTreino(letra),
       programaABC: true,
+      programaABCRevisao: 2,
       iniciadaEm: inicio.toISOString(),
       finalizadaEm: fim.toISOString(),
       volumeKg: 0,
@@ -193,7 +194,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: LetraTreino) => voi
             <span className="txt">
               <span className="nome">{nomeTreino(t)}</span>
               <span className="meta">
-                {totalSeries(t)} séries · ~45 min
+                {totalSeries(t)} séries · {duracaoTreino(t)}
                 {eUltimo && ` · último treino, ${ultimo.quando}`}
               </span>
             </span>

@@ -90,12 +90,12 @@ export const ROTULOS_LEGADO: Record<LetraTreino, string> = {
   E: 'Bônus opcional · Ombros · Braços',
 }
 
-// ABC flexível: seis exercícios, três séries de trabalho por exercício.
+// ABC flexível: três séries de trabalho por exercício.
 export const DESCANSO_ABC: Record<Bloco, number> = { BASE: 120, ACESS: 90, CORE: 60 }
 const abc = (nome: string, reps: string, pesoAtual: number, bloco: Bloco): Exercicio =>
   ({ nome, series: 3, reps, pesoAtual, pesoProg: 0, bloco, descanso: DESCANSO_ABC[bloco] })
 
-export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
+export const EXERCICIOS_ABC_V1: Record<LetraTreino, Exercicio[]> = {
   ...EXERCICIOS_LEGADO,
   A: [
     abc('Supino Reto Halter', '8-10', 20, 'BASE'),
@@ -121,6 +121,32 @@ export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
     abc('Rosca Martelo Halter', '10-12', 14, 'ACESS'),
     abc('Tríceps Francês Polia', '10-12', 25, 'ACESS'),
   ],
+}
+
+// Revisão ABC: diferentes ângulos de peito e prioridade ao deltoide lateral.
+export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
+  ...EXERCICIOS_ABC_V1,
+  A: [
+    abc('Supino Reto Halter', '8-10', 20, 'BASE'),
+    abc('Crossover Polia Alta (de cima para baixo)', '12-15', 0, 'ACESS'),
+    abc('Elevação Lateral Halter', '12-15', 8, 'ACESS'),
+    abc('Desenvolvimento Ombro Máquina', '10-12', 30, 'BASE'),
+    abc('Rosca Direta Polia', '12-15', 25, 'ACESS'),
+    abc('Tríceps Corda Barra', '12-15', 50, 'ACESS'),
+  ],
+  C: [
+    abc('Supino Inclinado Máquina', '10-12', 40, 'BASE'),
+    abc('Crossover Polia Baixa (de baixo para cima)', '12-15', 0, 'ACESS'),
+    abc('Crossover Polia Média (horizontal)', '12-15', 0, 'ACESS'),
+    abc('Elevação Lateral Polia', '12-15', 0, 'ACESS'),
+    abc('Crucifixo Inverso Máquina', '12-15', 0, 'ACESS'),
+    abc('Rosca Martelo Halter', '10-12', 14, 'ACESS'),
+    abc('Tríceps Francês Polia', '10-12', 25, 'ACESS'),
+  ],
+}
+
+export function duracaoTreino(letra: LetraTreino, abcV1 = false): string {
+  return letra === 'C' && !abcV1 ? '50–55 min' : '~45 min'
 }
 
 export const ROTULOS: Record<LetraTreino, string> = {
