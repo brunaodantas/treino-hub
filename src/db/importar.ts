@@ -6,6 +6,7 @@
 // descartados na geração: eram o relógio abrindo sozinho, não treino.
 import { db } from './schema'
 import type { LetraTreino } from '../logic/programa'
+import type { MedicaoCorporal } from '../logic/composicao'
 
 interface SeedSessao {
   treino: LetraTreino | null
@@ -32,7 +33,27 @@ function em(data: string, minutos: number | null) {
   return { inicio: inicio.toISOString(), fim: fim.toISOString() }
 }
 
+const medicao0412: MedicaoCorporal = {
+  id: 'okok-2026-12-04-0904', data: '2026-12-04', horario: '09:04',
+  fonte: 'manual', origem: 'OKOK', contexto: 'nao-informado',
+  valores: {
+    pesoKg: 82.5, imc: 26.0, gorduraPct: 24.1, gorduraKg: 19.9,
+    musculoEsqueleticoPct: 40.3, musculoEsqueleticoKg: 33.2,
+    massaMuscularPct: 72.1, massaMuscularKg: 59.5,
+    aguaPct: 53.6, aguaKg: 44.2, gorduraVisceral: 13.0,
+    basalKcal: 1748, alturaCm: 178,
+  },
+  observacao: 'Medição OKOK enviada em 04/12/2026.',
+}
+async function importarMedicao0412() {
+  if (await db.config.get('composicao_2026_12_04')) return
+  await db.transaction('rw', db.composicao, db.config, async () => {
+    if (!(await db.composicao.get(medicao0412.id))) await db.composicao.add(medicao0412)
+    await db.config.put({ chave: 'composicao_2026_12_04', valor: new Date().toISOString() })
+  })
+}
 export async function importarSeed(): Promise<void> {
+  await importarMedicao0412()
   if (await db.config.get('seed_v2')) return
   try {
     const resp = await fetch(`${import.meta.env.BASE_URL}historico-seed.json`)
