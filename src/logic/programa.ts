@@ -108,6 +108,7 @@ export const EXERCICIOS_ABC_V1: Record<LetraTreino, Exercicio[]> = {
   B: [
     abc('Leg Press Horizontal', '12-15', 100, 'BASE'),
     abc('Cadeira Flexora', '12-15', 41, 'BASE'),
+    { ...abc('Cadeira Extensora', '15-20', 63, 'ACESS'), series: 2 },
     abc('Panturrilha Sentado', '15-20', 50, 'ACESS'),
     abc('Puxada Alta Polia', '10-12', 45, 'BASE'),
     abc('Remada Sentada c/ Pegada V', '10-12', 45, 'BASE'),
