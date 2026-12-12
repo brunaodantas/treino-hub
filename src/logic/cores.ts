@@ -1,6 +1,7 @@
-import type { LetraTreino, PlanoDia } from './programa'
+import type { IdTreino, PlanoDia } from './programa'
 
-export const COR_TREINO: Record<LetraTreino, string> = {
+export const COR_TREINO: Record<IdTreino, string> = {
+  calistenia: 'var(--c-rest)',
   A: 'var(--c-a)',
   B: 'var(--c-b)',
   C: 'var(--c-c)',

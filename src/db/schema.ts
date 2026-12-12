@@ -1,11 +1,11 @@
 // Banco local (IndexedDB via Dexie). Tudo grava aqui primeiro; sync depois.
 import Dexie, { type Table } from 'dexie'
 import type { MedicaoCorporal } from '../logic/composicao'
-import type { LetraTreino } from '../logic/programa'
+import type { IdTreino } from '../logic/programa'
 
 export interface Sessao {
   id?: number
-  treino: LetraTreino | null // null = importada sem letra identificável
+  treino: IdTreino | null // null = importada sem letra identificável
   nome?: string
   programaABC?: boolean // ausente nas sessões históricas
   programaABCRevisao?: 2 // ausente no ABC original

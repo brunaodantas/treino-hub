@@ -32,7 +32,7 @@ async function carregar(dias: Janela): Promise<Dados> {
   const corteISO = dataLocal(corte)
 
   const [sessoes, corridas, diario] = await Promise.all([
-    db.sessoes.filter((s) => s.finalizadaEm !== null && s.iniciadaEm.slice(0, 10) >= corteISO).toArray(),
+    db.sessoes.filter((s) => s.treino !== 'calistenia' && s.finalizadaEm !== null && s.iniciadaEm.slice(0, 10) >= corteISO).toArray(),
     db.corridas.filter((c) => c.data >= corteISO).toArray(),
     db.diario.filter((d) => d.data >= corteISO).toArray(),
   ])

@@ -206,7 +206,7 @@ async function exportarPendenciasInterno(): Promise<{ enviadas: number; erros: n
   for (const p of pendentes) {
     const { sessaoId, treino } = JSON.parse(p.payload) as { sessaoId: number; treino: LetraTreino }
     const s = await db.sessoes.get(sessaoId)
-    if (!s || !s.finalizadaEm) { await db.syncQueue.delete(p.id!); continue }
+    if (!s || !s.finalizadaEm || s.treino === 'calistenia') { await db.syncQueue.delete(p.id!); continue }
     // Importação pode já ter vinculado o registro rápido à atividade existente.
     if (s.stravaId != null) { await db.syncQueue.delete(p.id!); continue }
     const dur = Math.max(60, Math.round((new Date(s.finalizadaEm).getTime() - new Date(s.iniciadaEm).getTime()) / 1000))

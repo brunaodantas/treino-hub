@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { db, type Sessao, type CorridaLog, type Atividade } from '../db/schema'
 import { COR_TREINO } from '../logic/cores'
-import { nomeTreino, type LetraTreino } from '../logic/programa'
+import { nomeTreino } from '../logic/programa'
 
 type Filtro = 'tudo' | 'musculacao' | 'corrida' | 'outras'
 
@@ -13,6 +13,7 @@ interface Item {
   cor: string
   sigla: string
   numero: string
+  complemento?: boolean
 }
 
 const COR_TIPO: Record<string, string> = {
@@ -33,17 +34,18 @@ const juntar = (...partes: (string | number | false | null | undefined)[]) =>
 
 function deSessao(s: Sessao): Item {
   const data = s.iniciadaEm.slice(0, 10)
-  const letra = s.treino as LetraTreino | null
+  const letra = s.treino
   const min = s.finalizadaEm
     ? Math.round((new Date(s.finalizadaEm).getTime() - new Date(s.iniciadaEm).getTime()) / 60000)
     : 0
   return {
+    complemento: letra === 'calistenia',
     chave: `s${s.id}`,
     data,
     titulo: s.nome || (letra ? nomeTreino(letra, !s.programaABC) : 'Musculação'),
     detalhe: juntar(dia(data), min > 0 && `${min} min`, s.seriesTotal > 0 && `${s.seriesFeitas}/${s.seriesTotal} séries`),
     cor: letra ? COR_TREINO[letra] : 'var(--c-a)',
-    sigla: letra ?? '💪',
+    sigla: letra === 'calistenia' ? '+' : letra ?? '💪',
     numero: s.volumeKg > 0 ? `${s.volumeKg.toLocaleString('pt-BR')} kg` : '',
   }
 }
@@ -85,7 +87,8 @@ export default function Historico() {
       db.corridas.toArray(),
       db.atividades.toArray(),
     ])
-    setTotais({ m: ss.length, c: cc.length, o: aa.length })
+    const extras = ss.filter(s => s.treino === 'calistenia').length
+    setTotais({ m: ss.length - extras, c: cc.length, o: aa.length + extras })
     const todos = [...ss.map(deSessao), ...cc.map(deCorrida), ...aa.map(deAtividade)]
     todos.sort((x, y) => y.data.localeCompare(x.data))
     setItens(todos)
@@ -114,9 +117,9 @@ export default function Historico() {
 
   const filtrado = itens.filter((i) => {
     if (filtro === 'tudo') return true
-    if (filtro === 'musculacao') return i.chave[0] === 's'
+    if (filtro === 'musculacao') return i.chave[0] === 's' && !i.complemento
     if (filtro === 'corrida') return i.chave[0] === 'c'
-    return i.chave[0] === 'a'
+    return i.chave[0] === 'a' || i.complemento
   })
   const visiveis = filtrado.slice(0, limite)
   const desde = itens.length ? itens[itens.length - 1].data.slice(0, 4) : ''

@@ -1,8 +1,9 @@
 // Regras da meta semanal, independentes da UI e do banco.
-export type LetraMeta = 'A' | 'B' | 'C' | 'D' | 'E'
+import type { IdTreino, LetraTreino } from './programa'
+export type LetraMeta = LetraTreino
 export type SessaoParaMeta = {
   id?: number
-  treino: LetraMeta | null
+  treino: IdTreino | null
   nome?: string
   iniciadaEm: string
   finalizadaEm: string | null
@@ -18,7 +19,7 @@ export function letraDoNome(nome: string): LetraMeta | null {
 }
 
 export function tipoParaMeta(s: SessaoParaMeta): 'base' | 'bonus' | 'ignorar' {
-  if (!s.finalizadaEm) return 'ignorar'
+  if (!s.finalizadaEm || s.treino === 'calistenia') return 'ignorar'
   if (s.treino === 'E') return 'bonus'
   if (s.treino !== null) return BASE.has(s.treino) ? 'base' : 'ignorar'
   if (s.fonte !== 'strava') return 'ignorar'

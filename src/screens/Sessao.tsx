@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { EXERCICIOS, EXERCICIOS_LEGADO, EXERCICIOS_ABC_V1, duracaoTreino, nomeTreino, repsNum, type LetraTreino } from '../logic/programa'
+import { CALISTENIA, EXERCICIOS, EXERCICIOS_LEGADO, EXERCICIOS_ABC_V1, duracaoTreino, nomeTreino, repsNum, type IdTreino } from '../logic/programa'
 import { COR_TREINO } from '../logic/cores'
 import { db } from '../db/schema'
 
 interface Props {
-  letra: LetraTreino
+  letra: IdTreino
   sessaoId: number
   legado?: boolean
   abcV1?: boolean
@@ -31,13 +31,14 @@ function fmt(seg: number): string {
 }
 
 export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false, onFim }: Props) {
-  const exercicios = (legado ? EXERCICIOS_LEGADO : abcV1 ? EXERCICIOS_ABC_V1 : EXERCICIOS)[letra]
+  const corporal = letra === 'calistenia'
+  const exercicios = corporal ? CALISTENIA : (legado ? EXERCICIOS_LEGADO : abcV1 ? EXERCICIOS_ABC_V1 : EXERCICIOS)[letra]
   const cor = COR_TREINO[letra]
   const totalSets = exercicios.reduce((s, e) => s + e.series, 0)
 
   // Sinalização educativa: não altera série, repetição, carga ou histórico.
   // Só máquinas estáveis de superiores, sem movimentos explosivos para o joelho.
-  const potenciaSugerida: Partial<Record<LetraTreino, Record<string, string>>> = {
+  const potenciaSugerida: Partial<Record<IdTreino, Record<string, string>>> = {
     A: {
       'Desenvolvimento Ombro Máquina': 'Empurre com intenção de velocidade, sem trancos e sem travar os cotovelos; retorno controlado. Carga confortável, nunca até a falha.',
     },
@@ -63,12 +64,13 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
     db.series.where('sessaoId').equals(sessaoId).toArray().then((rows) => {
       setFeitas(new Set(rows.map((r) => `${r.exercicio}|${r.ordem}`)))
     })
+    if (corporal) return
     db.pesos.toArray().then((rows) => {
       const p: Record<string, number> = {}
       rows.forEach((r) => { p[r.exercicio] = r.pesoKg })
       setPesos(p)
     })
-  }, [sessaoId])
+  }, [sessaoId, corporal])
 
   // relógio global + countdown
   useEffect(() => {
@@ -112,7 +114,9 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
         feitaEm: new Date().toISOString(),
       })
       restDur.current = descanso
-      setRestAlvo(Date.now() + descanso * 1000)
+      const inicioDescanso = Date.now()
+      setAgora(inicioDescanso)
+      setRestAlvo(inicioDescanso + descanso * 1000)
     }
     setFeitas(novo)
   }
@@ -133,7 +137,7 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
     })
     await db.config.delete('sessao_ativa')
     // fila para o Strava (envio implementado na fase 2)
-    await db.syncQueue.add({
+    if (!corporal) await db.syncQueue.add({
       tipo: 'strava_sessao',
       payload: JSON.stringify({ sessaoId, treino: letra }),
       criadoEm: new Date().toISOString(),
@@ -163,7 +167,7 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
         <div>
           {/* header divide espaço com o cronômetro: só a letra cabe aqui,
               o nome completo fica no eyebrow logo abaixo */}
-          <div className="titulo">Treino {letra}</div>
+          <div className="titulo">{corporal ? 'Calistenia' : `Treino ${letra}`}</div>
           <div className="sets-progress"><b>{feitasTotal}</b> / {totalSets} séries</div>
         </div>
         <div className="cron">{fmt(decorrido)}</div>
@@ -171,7 +175,17 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
 
       <div className="wrap" style={{ paddingBottom: restAlvo ? 120 : 24 }}>
         <div className="eyebrow" style={{ marginBottom: 4 }}>{nomeTreino(letra, legado)}</div>
-        {!legado && <p className="g-nota">{duracaoTreino(letra, abcV1)} com aquecimento e transições. Técnica controlada, carga confortável, sem pressa e sem forçar até a falha. No treino B, use apenas movimentos e amplitudes liberados pelo profissional de saúde. Pare se houver dor, instabilidade ou piora de sintomas; não force para completar a ficha.</p>}
+        {corporal && (
+          <p className="g-nota" role="note">
+            Complemento opcional, sem impacto. Peso corporal. Não realizar em dias de corrida,
+            antes do treino B ou em dias consecutivos de superiores. Técnica controlada, sem pressa
+            e sem chegar à falha. Use cadeira alta e estável, sem descer fundo, e apoio inclinado
+            firme na flexão. Faça a ponte curta, sem arquear as costas. Mantenha a lombar apoiada
+            no Dead Bug, deslizando um calcanhar de cada vez em amplitude curta. Faça a prancha
+            inclinada com apoio alto e firme. Pare se houver dor, instabilidade ou piora dos sintomas.
+          </p>
+        )}
+        {!corporal && !legado && <p className="g-nota">{duracaoTreino(letra, abcV1)} com aquecimento e transições. Técnica controlada, carga confortável, sem pressa e sem forçar até a falha. No treino B, use apenas movimentos e amplitudes liberados pelo profissional de saúde. Pare se houver dor, instabilidade ou piora de sintomas; não force para completar a ficha.</p>}
 
         {exercicios.map((e) => {
           const feitasEx = Array.from({ length: e.series }, (_, i) => feitas.has(`${e.nome}|${i + 1}`))
@@ -191,7 +205,7 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
                 {e.series}×{e.reps} · descanso {e.descanso}s
                 {e.pesoProg > 0 && <> · próx. alvo <span className="alvo">{e.pesoProg} kg</span></>}
               </div>
-              {e.pesoAtual === 0 && e.bloco !== 'CORE' && <p className="g-nota">Informe a carga confortável usada no aparelho; comece leve.</p>}
+              {!corporal && e.pesoAtual === 0 && e.bloco !== 'CORE' && <p className="g-nota">Informe a carga confortável usada no aparelho; comece leve.</p>}
               <div className="ex-series">
                 {feitasEx.map((feita, i) => (
                   <button
@@ -202,7 +216,7 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
                     {i + 1}
                   </button>
                 ))}
-                {(e.pesoAtual > 0 || e.bloco !== 'CORE') && (
+                {!corporal && (e.pesoAtual > 0 || e.bloco !== 'CORE') && (
                   <input
                     className="peso-edit"
                     type="number"

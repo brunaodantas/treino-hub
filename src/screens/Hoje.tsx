@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   nomeTreino, totalSeries, duracaoTreino, DIAS_LONGOS,
-  TREINOS_BASE, type LetraTreino,
+  TREINOS_BASE, type IdTreino, type LetraTreino,
 } from '../logic/programa'
 import { COR_TREINO } from '../logic/cores'
 import WeekStrip from '../components/WeekStrip'
@@ -9,7 +9,7 @@ import { db } from '../db/schema'
 import { importarStrava, stravaConectado } from '../sync/strava'
 import { resumoSemanal } from '../logic/metaSemanal'
 
-const LETRAS: LetraTreino[] = TREINOS_BASE
+const OPCOES: IdTreino[] = [...TREINOS_BASE, 'calistenia']
 
 // Frase do topo por tipo de dia. Varia com a data (determinístico, não sorteio:
 // abrir o app duas vezes no mesmo dia não troca a frase).
@@ -53,7 +53,7 @@ function quando(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR')
 }
 
-export default function Hoje({ onIniciar }: { onIniciar: (t: LetraTreino) => void }) {
+export default function Hoje({ onIniciar }: { onIniciar: (t: IdTreino) => void }) {
   const agora = new Date()
   const cor = 'var(--c-c)'
   const [ultimo, setUltimo] = useState<{ letra: LetraTreino; quando: string } | null>(null)
@@ -68,7 +68,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: LetraTreino) => voi
   const carregarUltimo = () =>
     db.sessoes
       .orderBy('iniciadaEm').reverse()
-      .filter((s) => s.finalizadaEm !== null && s.programaABC === true && s.treino !== null && LETRAS.includes(s.treino))
+      .filter((s) => s.finalizadaEm !== null && s.programaABC === true && TREINOS_BASE.some(t => t === s.treino))
       .first()
       .then((s) => setUltimo(
         s ? { letra: s.treino as LetraTreino, quando: quando(s.iniciadaEm) } : null,
@@ -181,16 +181,16 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: LetraTreino) => voi
         </div>
       )}
 
-      {LETRAS.map((t) => {
+      {(registrando ? TREINOS_BASE : OPCOES).map((t) => {
         const eUltimo = ultimo?.letra === t
         return (
           <button
             key={t}
             className={`treino-opcao${eUltimo ? ' ultimo' : ''}`}
             style={{ ['--cor' as string]: COR_TREINO[t] }}
-            onClick={() => (registrando ? registrar(t) : onIniciar(t))}
+            onClick={() => (registrando && t !== 'calistenia' ? registrar(t) : onIniciar(t))}
           >
-            <span className="letra">{t}</span>
+            <span className="letra">{t === 'calistenia' ? '+' : t}</span>
             <span className="txt">
               <span className="nome">{nomeTreino(t)}</span>
               <span className="meta">

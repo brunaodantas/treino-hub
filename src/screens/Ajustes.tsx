@@ -91,7 +91,7 @@ export default function Ajustes() {
             <button className="btn-main" style={{ ['--cor' as string]: 'var(--c-a)' }} disabled={ocupado}
               onClick={() => rodar(async () => {
                 const r = await importarStrava()
-                const totM = await db.sessoes.count()
+                const totM = await db.sessoes.filter(s => s.treino !== 'calistenia').count()
                 const totC = await db.corridas.count()
                 // "0 novas" é o caso normal quando o histórico já está em dia;
                 // mostrar o total evita a leitura de que nada foi importado

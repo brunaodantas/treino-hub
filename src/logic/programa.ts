@@ -7,6 +7,7 @@
 
 export type Bloco = 'BASE' | 'ACESS' | 'CORE'
 export type LetraTreino = 'A' | 'B' | 'C' | 'D' | 'E'
+export type IdTreino = LetraTreino | 'calistenia'
 export type TreinoBase = 'A' | 'B' | 'C'
 export const META_SEMANAL = 3 // referência de um ciclo, não obrigação
 export const TREINOS_BASE: TreinoBase[] = ['A', 'B', 'C']
@@ -21,6 +22,17 @@ export interface Exercicio {
   bloco: Bloco
   descanso: number // segundos, após marcar a série
 }
+
+const corporal = (nome: string, reps: string, descanso: number, bloco: Bloco): Exercicio =>
+  ({ nome, series: 3, reps, descanso, bloco, pesoAtual: 0, pesoProg: 0 })
+
+export const CALISTENIA = [
+  corporal('Flexão de Braços Inclinada', '8-12', 45, 'BASE'),
+  corporal('Sentar e Levantar de Cadeira Alta', '10-12', 45, 'BASE'),
+  corporal('Ponte de Glúteo', '12-15', 30, 'ACESS'),
+  corporal('Dead Bug', '8 cada lado', 30, 'CORE'),
+  corporal('Prancha', '30-40s', 30, 'CORE'),
+]
 
 export const DESCANSO_BLOCO: Record<Bloco, number> = { BASE: 90, ACESS: 60, CORE: 45 }
 
@@ -145,7 +157,8 @@ export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
   ],
 }
 
-export function duracaoTreino(letra: LetraTreino, abcV1 = false): string {
+export function duracaoTreino(letra: IdTreino, abcV1 = false): string {
+  if (letra === 'calistenia') return 'aproximadamente 15 min'
   return letra === 'C' && !abcV1 ? '50–55 min' : '~45 min'
 }
 
@@ -157,7 +170,8 @@ export const ROTULOS: Record<LetraTreino, string> = {
 }
 
 /** Nome completo, usado em toda a interface: "Treino A · Peito · Ombro · Tríceps" */
-export function nomeTreino(letra: LetraTreino, legado = false): string {
+export function nomeTreino(letra: IdTreino, legado = false): string {
+  if (letra === 'calistenia') return 'Calistenia · Corpo Inteiro em Casa'
   return `Treino ${letra} · ${(legado ? ROTULOS_LEGADO : ROTULOS)[letra]}`
 }
 
@@ -206,8 +220,9 @@ export function proximaLetra(ultimoConcluido: LetraTreino | null): LetraTreino {
   return ultimoConcluido === 'A' || ultimoConcluido === 'B' || ultimoConcluido === 'C' ? SUCESSOR[ultimoConcluido] : 'A'
 }
 
-export function totalSeries(letra: LetraTreino): number {
-  return EXERCICIOS[letra].reduce((s, e) => s + e.series, 0)
+export function totalSeries(letra: IdTreino): number {
+  const exercicios = letra === 'calistenia' ? CALISTENIA : EXERCICIOS[letra]
+  return exercicios.reduce((s, e) => s + e.series, 0)
 }
 
 // Volume: séries com peso contam peso × reps-alvo mínimo; corpo livre não soma
@@ -217,6 +232,6 @@ export function repsNum(reps: string): number {
 }
 
 /** D/E históricos não entram no ciclo ABC. */
-export function ultimoTreinoBase<T extends { treino: LetraTreino | null }>(sessoes: T[]): TreinoBase | null {
+export function ultimoTreinoBase<T extends { treino: IdTreino | null }>(sessoes: T[]): TreinoBase | null {
   return (sessoes.find(s => s.treino === 'A' || s.treino === 'B' || s.treino === 'C')?.treino as TreinoBase | undefined) ?? null
 }
