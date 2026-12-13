@@ -211,10 +211,14 @@ input { font: inherit; color: inherit; }
 .peso-edit::-webkit-inner-spin-button { display: none; }
 
 /* ── Header fixo da sessão ── */
-.sessao-head {
+.sessao-fixo {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 20;
+  padding-top: env(safe-area-inset-top);
+  background: var(--bg);
+}
+.sessao-head {
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -231,11 +235,7 @@ input { font: inherit; color: inherit; }
 
 /* ── Timer de descanso ── */
 .rest-bar {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 10px);
-  width: min(444px, calc(100% - 24px));
+  margin: 6px 12px 8px;
   background: var(--panel-2);
   border: 1px solid var(--cor, var(--c-a));
   border-radius: var(--r2);
@@ -243,8 +243,6 @@ input { font: inherit; color: inherit; }
   display: flex;
   align-items: center;
   gap: 12px;
-  z-index: 20;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
 }
 .rest-bar .tempo {
   font-size: 1.7rem;
@@ -567,3 +565,5 @@ input { font: inherit; color: inherit; }
 .guia-ex ol { padding-left: 1.3rem; }
 .guia-ex li + li { margin-top: 6px; }
 .guia-ex li::marker { color: #bed7ae; font-weight: 800; }
+
+.ex-card, .btn-main, .btn-ghost { scroll-margin-top: 220px; }

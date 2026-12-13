@@ -126,6 +126,7 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
         feitaEm: new Date().toISOString(),
       })
       restDur.current = descanso
+      beepou.current = false
       const inicioDescanso = Date.now()
       setAgora(inicioDescanso)
       setRestAlvo(inicioDescanso + descanso * 1000)
@@ -176,6 +177,7 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
 
   return (
     <div style={estilo}>
+      <div className="sessao-fixo">
       <header className={corporal ? "sessao-head sessao-calistenia" : "sessao-head"}>
         <div>
           {/* header divide espaço com o cronômetro: só a letra cabe aqui,
@@ -193,8 +195,22 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
             `Objetivo opcional · 1 série por exercício · ${iniciados}/${CALISTENIA.length}`}
         </div>}
       </header>
+      {restAlvo !== null && restRestante !== null && restRestante > 0 && (
+        <div className="rest-bar">
+          <div>
+            <div className="tempo">{fmt(restRestante)}</div>
+            <div className="rotulo">Descanso</div>
+          </div>
+          <div className="ajuste">
+            <button onClick={() => setRestAlvo((a) => (a ? a - 15000 : a))}>−15s</button>
+            <button onClick={() => setRestAlvo((a) => (a ? a + 15000 : a))}>+15s</button>
+            <button onClick={() => setRestAlvo(null)}>Pular</button>
+          </div>
+        </div>
+      )}
+      </div>
 
-      <div className="wrap" style={{ paddingBottom: restAlvo ? 120 : 24 }}>
+      <div className="wrap" style={{ paddingBottom: 24 }}>
         <div className="eyebrow" style={{ marginBottom: 4 }}>{nomeTreino(letra, legado)}</div>
         {corporal && (
           <p className="g-nota" role="note">
@@ -258,19 +274,7 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
         <button className="btn-ghost" onClick={cancelar}>Descartar sessão</button>
       </div>
 
-      {restAlvo !== null && restRestante !== null && restRestante > 0 && (
-        <div className="rest-bar">
-          <div>
-            <div className="tempo">{fmt(restRestante)}</div>
-            <div className="rotulo">Descanso</div>
-          </div>
-          <div className="ajuste">
-            <button onClick={() => setRestAlvo((a) => (a ? a - 15000 : a))}>−15s</button>
-            <button onClick={() => setRestAlvo((a) => (a ? a + 15000 : a))}>+15s</button>
-            <button onClick={() => setRestAlvo(null)}>Pular</button>
-          </div>
-        </div>
-      )}
+
     </div>
   )
 }
