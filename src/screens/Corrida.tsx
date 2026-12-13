@@ -1,3 +1,4 @@
+import { dataLocal } from '../logic/dataLocal'
 import { useEffect, useState } from 'react'
 import { planoDoDia } from '../logic/programa'
 import { db, type CorridaLog } from '../db/schema'
@@ -18,7 +19,7 @@ export default function Corrida() {
     const min = parseFloat(form.min.replace(',', '.'))
     if (!km || !min) return
     await db.corridas.add({
-      data: new Date().toISOString().slice(0, 10),
+      data: dataLocal(new Date()),
       tipo: plano.corrida?.tipo ?? 'Livre',
       distanciaKm: km,
       duracaoMin: min,

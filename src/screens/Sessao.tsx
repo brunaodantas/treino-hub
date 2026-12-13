@@ -1,7 +1,18 @@
+import ComoFazer from '../components/ComoFazer'
+import { useCalistenia } from '../logic/dadosCalistenia'
+import { exerciciosIniciados, rotulo } from '../logic/calistenia'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CALISTENIA, EXERCICIOS, EXERCICIOS_LEGADO, EXERCICIOS_ABC_V1, duracaoTreino, nomeTreino, repsNum, type IdTreino } from '../logic/programa'
 import { COR_TREINO } from '../logic/cores'
 import { db } from '../db/schema'
+
+const dica: Record<string, string> = {
+  'Flexão de Braços Inclinada': 'Corpo inclinado, apoio alto e firme.',
+  'Sentar e Levantar de Cadeira Alta': 'Cadeira estável, sem descer fundo.',
+  'Ponte de Glúteo': 'Ponte curta, sem arquear a lombar.',
+  'Dead Bug': 'Deslize um calcanhar por vez, com a lombar apoiada.',
+  'Prancha': 'Inclinada, com apoio alto e firme.',
+}
 
 interface Props {
   letra: IdTreino
@@ -47,6 +58,7 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
     },
   }
 
+  const situacao = useCalistenia(corporal)
   // séries feitas: chave "exercicio|ordem"
   const [feitas, setFeitas] = useState<Set<string>>(new Set())
   const [pesos, setPesos] = useState<Record<string, number>>({})
@@ -157,13 +169,14 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
 
   const decorrido = Math.max(0, Math.floor((agora - new Date(iniciadaEm).getTime()) / 1000))
   const feitasTotal = feitas.size
+  const iniciados = corporal ? exerciciosIniciados(feitas) : 0
   const tudoFeito = feitasTotal >= totalSets
 
   const estilo = useMemo(() => ({ ['--cor' as string]: cor }), [cor])
 
   return (
     <div style={estilo}>
-      <header className="sessao-head">
+      <header className={corporal ? "sessao-head sessao-calistenia" : "sessao-head"}>
         <div>
           {/* header divide espaço com o cronômetro: só a letra cabe aqui,
               o nome completo fica no eyebrow logo abaixo */}
@@ -171,18 +184,23 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
           <div className="sets-progress"><b>{feitasTotal}</b> / {totalSets} séries</div>
         </div>
         <div className="cron">{fmt(decorrido)}</div>
+        {corporal && <div className="objetivo" role="status">
+          {situacao && situacao.nivel !== 'verde' && <div className={situacao.nivel}>
+            {rotulo[situacao.nivel]} · {situacao.motivo}
+          </div>}
+          {situacao?.nivel === 'vermelho' ? 'Prefira descansar. Você pode encerrar agora.' :
+            iniciados === CALISTENIA.length ? 'Objetivo opcional atingido. Pode finalizar.' :
+            `Objetivo opcional · 1 série por exercício · ${iniciados}/${CALISTENIA.length}`}
+        </div>}
       </header>
 
       <div className="wrap" style={{ paddingBottom: restAlvo ? 120 : 24 }}>
         <div className="eyebrow" style={{ marginBottom: 4 }}>{nomeTreino(letra, legado)}</div>
         {corporal && (
           <p className="g-nota" role="note">
-            Complemento opcional, sem impacto. Peso corporal. Não realizar em dias de corrida,
-            antes do treino B ou em dias consecutivos de superiores. Técnica controlada, sem pressa
-            e sem chegar à falha. Use cadeira alta e estável, sem descer fundo, e apoio inclinado
-            firme na flexão. Faça a ponte curta, sem arquear as costas. Mantenha a lombar apoiada
-            no Dead Bug, deslizando um calcanhar de cada vez em amplitude curta. Faça a prancha
-            inclinada com apoio alto e firme. Pare se houver dor, instabilidade ou piora dos sintomas.
+            Complemento opcional, sem impacto. Peso corporal. Técnica controlada, sem pressa e sem chegar à falha.
+            Evite em dias de corrida, antes do B ou em dias seguidos de superiores.
+            Pode finalizar a qualquer momento. <b>Pare se houver dor, instabilidade ou piora dos sintomas.</b>
           </p>
         )}
         {!corporal && !legado && <p className="g-nota">{duracaoTreino(letra, abcV1)} com aquecimento e transições. Técnica controlada, carga confortável, sem pressa e sem forçar até a falha. No treino B, use apenas movimentos e amplitudes liberados pelo profissional de saúde. Pare se houver dor, instabilidade ou piora de sintomas; não force para completar a ficha.</p>}
@@ -194,6 +212,7 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
           return (
             <div key={e.nome} className={`ex-card${completo ? ' completo' : ''}`}>
               <div className="ex-nome">{e.nome}</div>
+              {corporal && <div className="adaptacao">{dica[e.nome]}</div>}
               {legado && potenciaSugerida[letra]?.[e.nome] && (
                 <div className="ex-potencia" role="note">
                   <strong>⚡ POTÊNCIA · sugestão opcional</strong>
@@ -227,6 +246,7 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
                     aria-label={`Carga de ${e.nome} em kg`}
                   />
                 )}
+                {corporal && <ComoFazer nome={e.nome} />}
               </div>
             </div>
           )

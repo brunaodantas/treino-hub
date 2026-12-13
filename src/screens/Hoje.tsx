@@ -1,3 +1,5 @@
+import { planejarB, useCalistenia } from '../logic/dadosCalistenia'
+import { rotulo } from '../logic/calistenia'
 import { useEffect, useState } from 'react'
 import {
   nomeTreino, totalSeries, duracaoTreino, DIAS_LONGOS,
@@ -61,6 +63,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: IdTreino) => void }
   const [minutos, setMinutos] = useState('45')
   const [aviso, setAviso] = useState('')
   const [feitosSemana, setFeitosSemana] = useState({ base: 0, bonus: 0 })
+  const situacao = useCalistenia()
   const [statusSync, setStatusSync] = useState('')
 
   // marca o ÚLTIMO treino feito, não o próximo: quem escolhe é o Bruno,
@@ -197,6 +200,12 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: IdTreino) => void }
                 {totalSeries(t)} séries · {duracaoTreino(t)}
                 {eUltimo && ` · último treino, ${ultimo.quando}`}
               </span>
+              {t === 'calistenia' && <span className="disponibilidade" aria-live="polite">
+                {situacao ? <>
+                  <strong className={situacao.nivel}>{rotulo[situacao.nivel]}</strong> · {situacao.motivo}
+                  {situacao.amanha && <span className="amanha">{situacao.amanha}</span>}
+                </> : 'Verificando dados…'}
+              </span>}
             </span>
             <span className="seta">{registrando ? '✓' : '›'}</span>
           </button>
@@ -204,6 +213,19 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: IdTreino) => void }
       })}
 
 
+      {!registrando && situacao && <details className="criterios">
+        <summary>Calistenia · critérios e treino B</summary>
+        <label>Treino B previsto
+          <select value={situacao.planoB} onChange={e => void planejarB(e.target.value)}>
+            <option value="">Sem previsão</option>
+            <option value={situacao.datas.hoje}>Hoje</option>
+            <option value={situacao.datas.amanha}>Amanhã</option>
+          </select>
+        </label>
+        <p>Evite no dia de corrida ou força, após superiores ou calistenia no dia anterior e antes do B. O plano acima só orienta este aviso.</p>
+        <p>Atenção após corrida ou B ontem, com dados incompletos, sono abaixo de 6 h ou 1 h abaixo do habitual, ou pulso em repouso 5 bpm acima do habitual ou acima de 78 bpm.</p>
+        <p>Orientação pelos registros, sem liberação médica. Pare se houver dor, instabilidade ou piora.</p>
+      </details>}
       <button className="btn-ghost" onClick={() => setRegistrando(!registrando)}>
         {registrando ? 'Cancelar' : 'Registrar treino já feito'}
       </button>
