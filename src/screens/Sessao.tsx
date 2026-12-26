@@ -2,7 +2,7 @@ import ComoFazer from '../components/ComoFazer'
 import { useCalistenia } from '../logic/dadosCalistenia'
 import { exerciciosIniciados, rotulo } from '../logic/calistenia'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CALISTENIA, EXERCICIOS, EXERCICIOS_LEGADO, EXERCICIOS_ABC_V1, duracaoTreino, nomeTreino, repsNum, type IdTreino } from '../logic/programa'
+import { CALISTENIA, EXERCICIOS, EXERCICIOS_LEGADO, EXERCICIOS_ABC_V1, EXERCICIOS_ABC_V2, duracaoTreino, nomeTreino, repsNum, type IdTreino } from '../logic/programa'
 import { COR_TREINO } from '../logic/cores'
 import { db } from '../db/schema'
 
@@ -19,6 +19,7 @@ interface Props {
   sessaoId: number
   legado?: boolean
   abcV1?: boolean
+  abcV2?: boolean
   onFim: () => void
 }
 
@@ -41,9 +42,9 @@ function fmt(seg: number): string {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false, onFim }: Props) {
+export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false, abcV2 = false, onFim }: Props) {
   const corporal = letra === 'calistenia'
-  const exercicios = corporal ? CALISTENIA : (legado ? EXERCICIOS_LEGADO : abcV1 ? EXERCICIOS_ABC_V1 : EXERCICIOS)[letra]
+  const exercicios = corporal ? CALISTENIA : (legado ? EXERCICIOS_LEGADO : abcV1 ? EXERCICIOS_ABC_V1 : abcV2 ? EXERCICIOS_ABC_V2 : EXERCICIOS)[letra]
   const cor = COR_TREINO[letra]
   const totalSets = exercicios.reduce((s, e) => s + e.series, 0)
 

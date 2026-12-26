@@ -10,11 +10,17 @@ try {
  await page.goto('http://127.0.0.1:5173')
  for(const [i,nome] of ['A','B','C','Calistenia'].entries()) {
   await page.locator('.treino-opcao').nth(i).click()
+  if (nome === 'B') {
+   await expect(page.locator('.ex-card').nth(1).locator('.ex-nome')).toHaveText('Cadeira Flexora')
+   await expect(page.locator('.ex-card').nth(2).locator('.ex-nome')).toHaveText('Cadeira Extensora')
+   await expect(page.locator('.ex-card').nth(2).locator('.serie-circle')).toHaveCount(3)
+  }
   await page.locator('.serie-circle').first().click()
   const bar=page.locator('.rest-bar'),head=page.locator('.sessao-head')
   await expect(bar).toBeVisible()
   let rect=await bar.boundingBox(), h=await head.boundingBox()
   expect(rect.y).toBeGreaterThanOrEqual(h.y+h.height)
+  await expect(bar.locator('.tempo')).toHaveText(nome === 'Calistenia' ? /0:4[3-5]/ : /1:(28|29|30)/)
   const before=await bar.locator('.tempo').innerText()
   await bar.getByText('+15s').click()
   expect(await bar.locator('.tempo').innerText()).not.toBe(before)
@@ -30,6 +36,7 @@ try {
   await expect(bar).toHaveCount(0)
   await page.locator('.serie-circle').last().click()
   await expect(bar).toBeVisible()
+  await expect(bar.locator('.tempo')).toHaveText(nome === 'Calistenia' ? /0:(28|29|30)/ : /(?:0:58|0:59|1:00)/)
   const som=await page.evaluate(()=>window.beepCount)
   for(let j=0;j<7;j++) {if(await bar.count()===0) break; await bar.getByText('−15s').click(); await page.waitForTimeout(120)}
   await expect.poll(()=>page.evaluate(()=>window.beepCount)).toBeGreaterThan(som)

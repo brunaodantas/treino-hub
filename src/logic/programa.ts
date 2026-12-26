@@ -136,7 +136,7 @@ export const EXERCICIOS_ABC_V1: Record<LetraTreino, Exercicio[]> = {
 }
 
 // Revisão ABC: diferentes ângulos de peito e prioridade ao deltoide lateral.
-export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
+export const EXERCICIOS_ABC_V2: Record<LetraTreino, Exercicio[]> = {
   ...EXERCICIOS_ABC_V1,
   A: [
     abc('Supino Reto Halter', '8-10', 20, 'BASE'),
@@ -155,6 +155,21 @@ export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
     abc('Rosca Martelo Halter', '10-12', 14, 'ACESS'),
     abc('Tríceps Francês Polia', '10-12', 25, 'ACESS'),
   ],
+}
+
+// Revisão 3: descanso por grupo muscular e extensora após a flexora.
+const descansosAtuais = (exercicios: Exercicio[], descansos: number[]): Exercicio[] =>
+  exercicios.map((e, i) => ({ ...e, descanso: descansos[i] }))
+
+export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
+  ...EXERCICIOS_ABC_V2,
+  A: descansosAtuais(EXERCICIOS_ABC_V2.A, [90, 90, 60, 90, 60, 60]),
+  B: descansosAtuais([
+    ...EXERCICIOS_ABC_V2.B.slice(0, 2),
+    abc('Cadeira Extensora', '15-20', 0, 'ACESS'),
+    ...EXERCICIOS_ABC_V2.B.slice(2),
+  ], [90, 90, 90, 60, 90, 90, 60]),
+  C: descansosAtuais(EXERCICIOS_ABC_V2.C, [90, 90, 90, 60, 60, 60, 60]),
 }
 
 export function duracaoTreino(letra: IdTreino, abcV1 = false): string {

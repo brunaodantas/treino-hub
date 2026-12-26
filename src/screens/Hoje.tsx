@@ -125,7 +125,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: IdTreino) => void }
       treino: letra,
       nome: nomeTreino(letra),
       programaABC: true,
-      programaABCRevisao: 2,
+      programaABCRevisao: 3,
       iniciadaEm: inicio.toISOString(),
       finalizadaEm: fim.toISOString(),
       volumeKg: 0,
