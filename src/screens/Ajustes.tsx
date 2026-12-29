@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { db } from '../db/schema'
+import { EXERCICIOS } from '../logic/programa'
 import {
   appStrava, salvarAppStrava, stravaConectado, iniciarConexaoStrava,
   importarStrava, exportarPendencias,
@@ -54,6 +55,34 @@ export default function Ajustes() {
     carregar()
   }
 
+  async function exportarTreinos() {
+    setOcupado(true); setMsg('')
+    try {
+      const [sessoes, series, pesos] = await db.transaction('r', db.sessoes, db.series, db.pesos,
+        () => Promise.all([db.sessoes.toArray(), db.series.toArray(), db.pesos.toArray()]))
+      const cargas = new Map(pesos.map(p => [p.exercicio, p]))
+      const fichas = Object.fromEntries((['A', 'B', 'C'] as const).map(letra => [letra,
+        EXERCICIOS[letra].map(e => ({ ...e, cargaSalva: cargas.get(e.nome) ?? null }))]))
+      const dados = { formato: 'treino-hub-exportacao', versao: 1, exportadoEm: new Date().toISOString(),
+        observacao: 'Cargas salvas podem substituir o valor padrão. Sessões importadas podem não conter séries.',
+        fichas, sessoes, series, pesos }
+      const arquivo = new File([JSON.stringify(dados, null, 2)], 'treino-hub-exportacao.json', { type: 'application/json' })
+      if (navigator.canShare?.({ files: [arquivo] })) {
+        await navigator.share({ files: [arquivo], title: 'Dados do Treino Hub' })
+        setMsg('Arquivo pronto para salvar ou compartilhar.')
+      } else {
+        const url = URL.createObjectURL(arquivo)
+        const link = document.createElement('a'); link.href = url; link.download = arquivo.name
+        document.body.appendChild(link); link.click(); link.remove()
+        setTimeout(() => URL.revokeObjectURL(url), 60000)
+        setMsg('Arquivo de treinos baixado.')
+      }
+    } catch (e) {
+      if (e instanceof Error && e.name === 'AbortError') setMsg('Exportação cancelada.')
+      else setMsg(`Erro ao exportar: ${e instanceof Error ? e.message : e}`)
+    } finally { setOcupado(false) }
+  }
+
   return (
     <div className="wrap screen">
       <div>
@@ -64,6 +93,16 @@ export default function Ajustes() {
       </div>
 
       {msg && <div className="card card-hint" style={{ ['--cor' as string]: 'var(--c-b)' }}><b>{msg}</b></div>}
+
+      <div className="card">
+        <div className="eyebrow">Exportar treinos</div>
+        <p style={{ fontSize: '0.8rem', color: 'var(--muted)', marginTop: 8, lineHeight: 1.55 }}>
+          Salve as fichas, sessões, séries e cargas registradas neste aparelho em um arquivo JSON.
+        </p>
+        <button className="btn-main" style={{ ['--cor' as string]: 'var(--c-b)', marginTop: 12 }} disabled={ocupado} onClick={exportarTreinos}>
+          Exportar dados dos treinos
+        </button>
+      </div>
 
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
