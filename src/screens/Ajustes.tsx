@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { db } from '../db/schema'
-import { EXERCICIOS } from '../logic/programa'
+import { EXERCICIOS, TREINOS_BASE } from '../logic/programa'
 import {
   appStrava, salvarAppStrava, stravaConectado, iniciarConexaoStrava,
   importarStrava, exportarPendencias,
@@ -61,7 +61,7 @@ export default function Ajustes() {
       const [sessoes, series, pesos] = await db.transaction('r', db.sessoes, db.series, db.pesos,
         () => Promise.all([db.sessoes.toArray(), db.series.toArray(), db.pesos.toArray()]))
       const cargas = new Map(pesos.map(p => [p.exercicio, p]))
-      const fichas = Object.fromEntries((['A', 'B', 'C'] as const).map(letra => [letra,
+      const fichas = Object.fromEntries(TREINOS_BASE.map(letra => [letra,
         EXERCICIOS[letra].map(e => ({ ...e, cargaSalva: cargas.get(e.nome) ?? null }))]))
       const dados = { formato: 'treino-hub-exportacao', versao: 1, exportadoEm: new Date().toISOString(),
         observacao: 'Cargas salvas podem substituir o valor padrão. Sessões importadas podem não conter séries.',

@@ -1,4 +1,4 @@
-import { planejarB, useCalistenia } from '../logic/dadosCalistenia'
+import { planejarD, useCalistenia } from '../logic/dadosCalistenia'
 import { rotulo } from '../logic/calistenia'
 import { useEffect, useState } from 'react'
 import {
@@ -71,7 +71,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: IdTreino) => void }
   const carregarUltimo = () =>
     db.sessoes
       .orderBy('iniciadaEm').reverse()
-      .filter((s) => s.finalizadaEm !== null && s.programaABC === true && TREINOS_BASE.some(t => t === s.treino))
+      .filter((s) => s.finalizadaEm !== null && s.programaABCRevisao === 4 && TREINOS_BASE.some(t => t === s.treino))
       .first()
       .then((s) => setUltimo(
         s ? { letra: s.treino as LetraTreino, quando: quando(s.iniciadaEm) } : null,
@@ -125,7 +125,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: IdTreino) => void }
       treino: letra,
       nome: nomeTreino(letra),
       programaABC: true,
-      programaABCRevisao: 3,
+      programaABCRevisao: 4,
       iniciadaEm: inicio.toISOString(),
       finalizadaEm: fim.toISOString(),
       volumeKg: 0,
@@ -214,16 +214,16 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: IdTreino) => void }
 
 
       {!registrando && situacao && <details className="criterios">
-        <summary>Calistenia · critérios e treino B</summary>
-        <label>Treino B previsto
-          <select value={situacao.planoB} onChange={e => void planejarB(e.target.value)}>
+        <summary>Calistenia · critérios e treino de pernas</summary>
+        <label>Treino D previsto
+          <select value={situacao.planoD} onChange={e => void planejarD(e.target.value)}>
             <option value="">Sem previsão</option>
             <option value={situacao.datas.hoje}>Hoje</option>
             <option value={situacao.datas.amanha}>Amanhã</option>
           </select>
         </label>
-        <p>Evite no dia de corrida ou força, após superiores ou calistenia no dia anterior e antes do B. O plano acima só orienta este aviso.</p>
-        <p>Atenção após corrida ou B ontem, com dados incompletos, sono abaixo de 6 h ou 1 h abaixo do habitual, ou pulso em repouso 5 bpm acima do habitual ou acima de 78 bpm.</p>
+        <p>Evite no dia de corrida ou força, após superiores ou calistenia no dia anterior e antes do treino de pernas. O plano acima só orienta este aviso.</p>
+        <p>Atenção após corrida ou treino de pernas ontem, com dados incompletos, sono abaixo de 6 h ou 1 h abaixo do habitual, ou pulso em repouso 5 bpm acima do habitual ou acima de 78 bpm.</p>
         <p>Orientação pelos registros, sem liberação médica. Pare se houver dor, instabilidade ou piora.</p>
       </details>}
       <button className="btn-ghost" onClick={() => setRegistrando(!registrando)}>
@@ -232,7 +232,7 @@ export default function Hoje({ onIniciar }: { onIniciar: (t: IdTreino) => void }
       {aviso && <p className="g-nota" style={{ textAlign: 'center' }}>{aviso}</p>}
       <div className="card card-hint" style={{ ['--cor' as string]: 'var(--c-a)', marginTop: 22 }}>
         <b>Esta semana: {feitosSemana.base + feitosSemana.bonus} treinos de força</b>
-        <p>ABC flexível: continue de onde parou, sem meta obrigatória por semana. Entre A e C (inclusive ao reiniciar), deixe tempo suficiente para recuperar; não faça superiores em dias consecutivos.</p>
+        <p>ABCD a partir de 04/01/2027: terça A, quarta B, quinta C e sábado D. Terça e quinta: musculação de manhã e corrida de rua à noite. Quarta e sábado: esteira à parte. Segunda e sexta: corrida de rua, conforme disponibilidade; domingo: descanso. Escolha a ficha livremente se precisar ajustar a semana.</p>
         <p>Inclui treinos de musculação importados do Strava, mesmo sem letra identificada.</p>
         {statusSync && <p role="status">{statusSync}</p>}
       </div>

@@ -12,13 +12,14 @@ export function datasCalistenia(agora: Date) {
 }
 
 // Usa apenas atividades concluídas e planos explícitos. O ABC não prevê a próxima escolha.
-export function avaliarCalistenia(sessoes: Sessao[], corridas: CorridaLog[], diario: DiaSaude[], agora: Date, planoB = ''): Situacao {
+export function avaliarCalistenia(sessoes: Sessao[], corridas: CorridaLog[], diario: DiaSaude[], agora: Date, planoD = ''): Situacao {
   const datas = datasCalistenia(agora)
   const recentes = sessoes.filter(s => s.finalizadaEm && (s.treino !== 'calistenia' || s.seriesFeitas > 0))
   const noDia = (data: string) => recentes.filter(s => dataLocal(new Date(s.iniciadaEm)) === data)
   const hoje = noDia(datas.hoje)
   const ontem = noDia(datas.ontem)
-  const superiores = (s: Sessao) => s.treino === 'A' || s.treino === 'C' || s.treino === 'calistenia'
+  const superiores = (s: Sessao) => s.treino === 'A' || s.treino === 'C' || s.treino === 'calistenia' || (s.treino === 'B' && s.programaABCRevisao === 4)
+  const pernas = (s: Sessao) => s.programaABCRevisao === 4 ? s.treino === 'D' : s.treino === 'B'
   const complemento = hoje.some(s => s.treino === 'calistenia')
   const amanha = hoje.some(superiores)
     ? `Evite amanhã também. ${complemento ? 'Calistenia' : 'Superiores'} hoje.` : null
@@ -28,15 +29,15 @@ export function avaliarCalistenia(sessoes: Sessao[], corridas: CorridaLog[], dia
   if (corridas.some(c => c.data === datas.hoje)) return evitar('Corrida hoje.')
   if (complemento) return evitar('Calistenia já realizada.')
   if (hoje.some(superiores)) return evitar('Superiores hoje.')
-  if (hoje.some(s => s.treino === 'B')) return evitar('Treino B hoje.')
-  const bPrevisto = (data: string) => planoB === data || planoDoDia(new Date(data + 'T12:00')).treino === 'B'
-  if (bPrevisto(datas.hoje)) return evitar('Treino B previsto hoje.')
-  if (bPrevisto(datas.amanha)) return evitar('Treino B previsto amanhã.')
+  if (hoje.some(pernas)) return evitar('Treino de pernas hoje.')
+  const dPrevisto = (data: string) => planoD === data || planoDoDia(new Date(data + 'T12:00')).treino === 'D'
+  if (dPrevisto(datas.hoje)) return evitar('Treino D previsto hoje.')
+  if (dPrevisto(datas.amanha)) return evitar('Treino D previsto amanhã.')
   if (ontem.some(superiores)) return evitar(ontem.some(s => s.treino === 'calistenia') ? 'Calistenia ontem.' : 'Superiores ontem.')
-  if ([...hoje, ...ontem].some(s => !s.treino || s.treino === 'D' || s.treino === 'E')) {
+  if ([...hoje, ...ontem].some(s => !s.treino || (s.treino === 'D' && s.programaABCRevisao !== 4) || s.treino === 'E')) {
     return atencao('Grupos musculares do treino recente incertos.')
   }
-  if (ontem.some(s => s.treino === 'B')) return atencao('Treino B ontem. Avalie o descanso das pernas.')
+  if (ontem.some(pernas)) return atencao('Treino de pernas ontem. Avalie o descanso das pernas.')
   if (corridas.some(c => c.data === datas.ontem)) return atencao('Corrida ontem. Avalie o descanso das pernas.')
 
   const indice = indiceRecuperacao(diario, agora)

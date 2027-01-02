@@ -17,7 +17,12 @@ os dados de saúde chegam via Intervals.icu). Sem aba de nutrição, por decisã
 - `src/screens/` — Hoje (hero estilo RECOMP), Sessao, Corrida, Historico, Recuperacao
 - `src/theme.css` — tema industrial escuro, grão em SVG, Archivo Variable (wdth 118 display / 78 labels)
 
-## Programa vigente desde 08/12/2026
+## Programa aprovado em 01/01/2027, início em 04/01/2027
+- ABCD flexível: A peito/tríceps/ombros/abdômen, B costas/bíceps, C peito/ombros/tríceps/abdômen, D pernas. Seis exercícios por ficha, três séries por exercício, 60/90/120 segundos de descanso conforme a ficha. Meta de duração 45–55 minutos de musculação, flexível; esteira à parte.
+- Terça A, quarta B, quinta C, sábado D; corrida de rua segunda/sexta conforme disponibilidade e terça/quinta à noite; esteira quarta/sábado; domingo descanso. A escolha da ficha segue livre. Calistenia independente preservada; aviso de pernas acompanha D no ABCD.
+- Revisão 4 para novas sessões; revisões anteriores, histórico, cargas e integrações preservados. Leg press horizontal incluído; prancha frontal em A e lateral em C.
+
+## Programa anterior de 08/12/2026
 - ABC flexível, sem meta obrigatória semanal; A/C priorizam superiores, B manutenção. Três séries de trabalho por exercício, seis exercícios em A/B (cerca de 45 min) e sete em C (50–55 min); A/C incluem variação de ângulos de peito e ênfase lateral/posterior do ombro. D/E ficam disponíveis apenas para recuperar sessões antigas.
 - Sessões novas registram o nome, programaABC e programaABCRevisao; antigas mantêm fichas e nomes legados.
 

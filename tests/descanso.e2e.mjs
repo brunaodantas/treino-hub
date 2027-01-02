@@ -8,9 +8,9 @@ try {
   window.AudioContext=class { createOscillator(){return {connect(){}, start(){window.beepCount++}, stop(){},frequency:{value:0}}} createGain(){return {connect(){},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}}}} destination={}; currentTime=0 }
  })
  await page.goto('http://127.0.0.1:5173')
- for(const [i,nome] of ['A','B','C','Calistenia'].entries()) {
+ for(const [i,nome] of ['A','B','C','D','Calistenia'].entries()) {
   await page.locator('.treino-opcao').nth(i).click()
-  if (nome === 'B') {
+  if (nome === 'D') {
    await expect(page.locator('.ex-card').nth(1).locator('.ex-nome')).toHaveText('Cadeira Flexora')
    await expect(page.locator('.ex-card').nth(2).locator('.ex-nome')).toHaveText('Cadeira Extensora')
    await expect(page.locator('.ex-card').nth(2).locator('.serie-circle')).toHaveCount(3)
@@ -20,7 +20,7 @@ try {
   await expect(bar).toBeVisible()
   let rect=await bar.boundingBox(), h=await head.boundingBox()
   expect(rect.y).toBeGreaterThanOrEqual(h.y+h.height)
-  await expect(bar.locator('.tempo')).toHaveText(nome === 'Calistenia' ? /0:4[3-5]/ : /1:(28|29|30)/)
+  await expect(bar.locator('.tempo')).toHaveText(nome === 'Calistenia' ? /0:4[3-5]/ : nome === 'B' ? /1:(28|29|30)/ : /(?:1:5[89]|2:00)/)
   const before=await bar.locator('.tempo').innerText()
   await bar.getByText('+15s').click()
   expect(await bar.locator('.tempo').innerText()).not.toBe(before)
@@ -42,7 +42,7 @@ try {
   await expect.poll(()=>page.evaluate(()=>window.beepCount)).toBeGreaterThan(som)
   page.once('dialog',d=>d.accept())
   await page.getByText('Descartar sessão').click()
-  await expect(page.locator('.treino-opcao')).toHaveCount(4)
+  await expect(page.locator('.treino-opcao')).toHaveCount(5)
   console.log('OK',nome)
  }
 } finally {await browser.close()}

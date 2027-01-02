@@ -1,4 +1,4 @@
-// Programa legado de 02/09/2026; ABC flexível desde 08/12/2026 — Superior/Inferior, 4 dias fixos (Seg/Ter/Qui/Sáb).
+// Programa legado de 02/09/2026; ABC flexível de 08/12/2026 até 03/01/2027; ABCD desde 04/01/2027 — Superior/Inferior, 4 dias fixos (Seg/Ter/Qui/Sáb).
 // Substituiu o split A/B/C/D (peito·ombro·tríceps / costas·bíceps / perna / peito·ombro 2ª dose)
 // vigente de 29/07 a 01/09/2026, trocado por cansaço de rotina, não por problema técnico.
 // Letras mantidas (A/B/C/D) para não quebrar o resto do app, mas o conteúdo mudou:
@@ -8,9 +8,9 @@
 export type Bloco = 'BASE' | 'ACESS' | 'CORE'
 export type LetraTreino = 'A' | 'B' | 'C' | 'D' | 'E'
 export type IdTreino = LetraTreino | 'calistenia'
-export type TreinoBase = 'A' | 'B' | 'C'
-export const META_SEMANAL = 3 // referência de um ciclo, não obrigação
-export const TREINOS_BASE: TreinoBase[] = ['A', 'B', 'C']
+export type TreinoBase = 'A' | 'B' | 'C' | 'D'
+export const META_SEMANAL = 4 // referência de um ciclo, não obrigação
+export const TREINOS_BASE: TreinoBase[] = ['A', 'B', 'C', 'D']
 export const BONUS_DIAS: number[] = [] // sem dias fixos
 
 export interface Exercicio {
@@ -161,7 +161,7 @@ export const EXERCICIOS_ABC_V2: Record<LetraTreino, Exercicio[]> = {
 const descansosAtuais = (exercicios: Exercicio[], descansos: number[]): Exercicio[] =>
   exercicios.map((e, i) => ({ ...e, descanso: descansos[i] }))
 
-export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
+export const EXERCICIOS_ABC_V3: Record<LetraTreino, Exercicio[]> = {
   ...EXERCICIOS_ABC_V2,
   A: descansosAtuais(EXERCICIOS_ABC_V2.A, [90, 90, 60, 90, 60, 60]),
   B: descansosAtuais([
@@ -172,22 +172,72 @@ export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
   C: descansosAtuais(EXERCICIOS_ABC_V2.C, [90, 90, 90, 60, 60, 60, 60]),
 }
 
-export function duracaoTreino(letra: IdTreino, abcV1 = false): string {
-  if (letra === 'calistenia') return 'aproximadamente 15 min'
-  return letra === 'C' && !abcV1 ? '50–55 min' : '~45 min'
+// ABCD aprovado em 01/01/2027, rotina a partir de 04/01. Nomes de exercícios
+// existentes são mantidos para reutilizar as cargas registradas no dispositivo.
+const abcd = (nome: string, reps: string, descanso: number, bloco: Bloco, pesoAtual = 0): Exercicio =>
+  ({ nome, series: 3, reps, descanso, bloco, pesoAtual, pesoProg: 0 })
+
+export const EXERCICIOS: Record<LetraTreino, Exercicio[]> = {
+  ...EXERCICIOS_LEGADO,
+  A: [
+    abcd('Supino Reto Máquina', '8-12', 120, 'BASE'),
+    abcd('Supino Inclinado Máquina', '8-12', 120, 'BASE', 40),
+    abcd('Crossover Polia Alta (de cima para baixo)', '12-15', 90, 'ACESS'),
+    abcd('Elevação Lateral Halter', '12-15', 60, 'ACESS', 8),
+    abcd('Tríceps Corda Barra', '10-15', 60, 'ACESS', 50),
+    abcd('Prancha', '30s', 60, 'CORE'),
+  ],
+  B: [
+    abcd('Puxada Alta Polia', '8-12', 90, 'BASE', 45),
+    abcd('Remada com Apoio Peitoral', '8-12', 90, 'BASE'),
+    abcd('Crucifixo Inverso Máquina', '12-15', 60, 'ACESS'),
+    abcd('Rosca Scott', '10-12', 60, 'ACESS'),
+    abcd('Rosca Direta Polia', '10-12', 60, 'ACESS', 25),
+    abcd('Rosca Martelo Halter', '10-12', 60, 'ACESS', 14),
+  ],
+  C: [
+    abcd('Supino Reto Máquina', '8-12', 120, 'BASE'),
+    abcd('Desenvolvimento Ombro Máquina', '8-12', 90, 'BASE', 30),
+    abcd('Crucifixo Máquina (Peck Deck)', '12-15', 90, 'ACESS', 35),
+    abcd('Elevação Lateral Polia', '12-15', 60, 'ACESS'),
+    abcd('Tríceps Francês Polia', '10-15', 60, 'ACESS', 25),
+    abcd('Prancha Lateral', '20s cada lado', 60, 'CORE'),
+  ],
+  D: [
+    abcd('Leg Press Horizontal', '12-15', 120, 'BASE', 100),
+    abcd('Cadeira Flexora', '12-15', 90, 'BASE', 41),
+    abcd('Cadeira Extensora', '15-20', 90, 'ACESS'),
+    abcd('Abdução Quadril Máquina', '12-15', 60, 'ACESS', 50),
+    abcd('Extensão de Quadril Máquina com Apoio', '12-15', 90, 'ACESS'),
+    abcd('Panturrilha Sentado', '15-20', 60, 'ACESS', 50),
+  ],
 }
 
-export const ROTULOS: Record<LetraTreino, string> = {
+export function duracaoTreino(letra: IdTreino, abcV1 = false, abcAnterior = false): string {
+  if (letra === 'calistenia') return 'aproximadamente 15 min'
+  if (abcV1 || abcAnterior) return letra === 'C' && !abcV1 ? '50–55 min' : '~45 min'
+  return '45–55 min (flexível)'
+}
+
+export const ROTULOS_ABC: Record<LetraTreino, string> = {
   ...ROTULOS_LEGADO,
   A: 'ABC · Peito · Ombros · Braços A',
   B: 'ABC · Pernas · Costas · Core (manutenção)',
   C: 'ABC · Peito · Ombros · Braços C',
 }
 
+export const ROTULOS: Record<LetraTreino, string> = {
+  ...ROTULOS_LEGADO,
+  A: 'ABCD · Peito · Tríceps · Ombros · Abdômen',
+  B: 'ABCD · Costas · Bíceps',
+  C: 'ABCD · Peito · Ombros · Tríceps · Abdômen',
+  D: 'ABCD · Pernas',
+}
+
 /** Nome completo, usado em toda a interface: "Treino A · Peito · Ombro · Tríceps" */
-export function nomeTreino(letra: IdTreino, legado = false): string {
+export function nomeTreino(letra: IdTreino, legado = false, abcAnterior = false): string {
   if (letra === 'calistenia') return 'Calistenia · Corpo Inteiro em Casa'
-  return `Treino ${letra} · ${(legado ? ROTULOS_LEGADO : ROTULOS)[letra]}`
+  return `Treino ${letra} · ${(legado ? ROTULOS_LEGADO : abcAnterior ? ROTULOS_ABC : ROTULOS)[letra]}`
 }
 
 // ── Agenda flexível ─────────────────────────
@@ -228,11 +278,11 @@ export function planoDoDia(d: Date = new Date()): PlanoDia {
 // ── Fila deslizante ────────────────────────────────────────────────────────────
 // O treino do dia é sempre o POSTERIOR ao último concluído, nunca fixo por dia
 // da semana (decisão de 14/08/2026, mantida na troca de split de 02/09/2026).
-// Ciclo: A → B → C → A, sem calendário obrigatório.
-const SUCESSOR: Record<TreinoBase, TreinoBase> = { A: 'B', B: 'C', C: 'A' }
+// Ciclo: A → B → C → D → A, sem bloquear a escolha.
+const SUCESSOR: Record<TreinoBase, TreinoBase> = { A: 'B', B: 'C', C: 'D', D: 'A' }
 
 export function proximaLetra(ultimoConcluido: LetraTreino | null): LetraTreino {
-  return ultimoConcluido === 'A' || ultimoConcluido === 'B' || ultimoConcluido === 'C' ? SUCESSOR[ultimoConcluido] : 'A'
+  return ultimoConcluido === 'A' || ultimoConcluido === 'B' || ultimoConcluido === 'C' || ultimoConcluido === 'D' ? SUCESSOR[ultimoConcluido] : 'A'
 }
 
 export function totalSeries(letra: IdTreino): number {
@@ -246,7 +296,7 @@ export function repsNum(reps: string): number {
   return m ? parseInt(m[0], 10) : 0
 }
 
-/** D/E históricos não entram no ciclo ABC. */
+/** E histórico não entra no ciclo ABCD. */
 export function ultimoTreinoBase<T extends { treino: IdTreino | null }>(sessoes: T[]): TreinoBase | null {
-  return (sessoes.find(s => s.treino === 'A' || s.treino === 'B' || s.treino === 'C')?.treino as TreinoBase | undefined) ?? null
+  return (sessoes.find(s => s.treino === 'A' || s.treino === 'B' || s.treino === 'C' || s.treino === 'D')?.treino as TreinoBase | undefined) ?? null
 }
