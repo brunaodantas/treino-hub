@@ -4,9 +4,9 @@ import { db } from '../db/schema'
 import { avaliarCalistenia, datasCalistenia, type Situacao } from './calistenia'
 import { dataLocal } from './dataLocal'
 
-const chave = 'calistenia_plano_b'
+const chave = 'calistenia_plano_d'
 
-export async function planejarB(data: string) {
+export async function planejarD(data: string) {
   if (data) await db.config.put({ chave, valor: data })
   else await db.config.delete(chave)
 }
@@ -21,12 +21,12 @@ async function consultar() {
     db.diario.where('data').between(dataLocal(inicio), datas.hoje, true, true).toArray(),
     db.config.get(chave),
   ])
-  const planoB = plano?.valor === datas.hoje || plano?.valor === datas.amanha ? plano.valor : ''
-  return { ...avaliarCalistenia(sessoes, corridas, diario, agora, planoB), datas, planoB }
+  const planoD = plano?.valor === datas.hoje || plano?.valor === datas.amanha ? plano.valor : ''
+  return { ...avaliarCalistenia(sessoes, corridas, diario, agora, planoD), datas, planoD }
 }
 
 export function useCalistenia(ativa = true) {
-  const [situacao, setSituacao] = useState<Situacao & { datas: ReturnType<typeof datasCalistenia>; planoB: string }>()
+  const [situacao, setSituacao] = useState<Situacao & { datas: ReturnType<typeof datasCalistenia>; planoD: string }>()
   useEffect(() => {
     if (!ativa) return
     let timer: number
@@ -39,7 +39,7 @@ export function useCalistenia(ativa = true) {
       timer = window.setTimeout(observar, meiaNoite.getTime() - agora.getTime() + 100)
       sub = liveQuery(consultar).subscribe({
         next: setSituacao,
-        error: () => setSituacao({ nivel: 'amarelo', motivo: 'Dados indisponíveis.', amanha: null, datas: datasCalistenia(agora), planoB: '' }),
+        error: () => setSituacao({ nivel: 'amarelo', motivo: 'Dados indisponíveis.', amanha: null, datas: datasCalistenia(agora), planoD: '' }),
       })
     }
     const retomar = () => { if (!document.hidden) observar() }

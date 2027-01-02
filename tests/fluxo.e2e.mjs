@@ -88,7 +88,7 @@ await page.evaluate(async ({stamp})=>{
 },{stamp})
 await page.getByRole('button',{name:'Hoje',exact:true}).click()
 await expect(page.getByText('Esta semana: 2 treinos de força',{exact:true})).toBeVisible()
-await expect(page.locator('.treino-opcao')).toHaveCount(4)
+await expect(page.locator('.treino-opcao')).toHaveCount(5)
 const monday=new Date(d);monday.setHours(0,0,0,0)
 expect(after < monday.getTime()/1000).toBe(true)
 const r=await page.evaluate(async()=>{
@@ -113,7 +113,7 @@ const registros = () => page.evaluate(async () => {
 })
 const antes = await registros()
 const card = page.locator('.treino-opcao').last()
-await expect(page.locator('.treino-opcao .letra')).toHaveText(['A','B','C','+'])
+await expect(page.locator('.treino-opcao .letra')).toHaveText(['A','B','C','D','+'])
 await expect(card).toContainText('Calistenia · Corpo Inteiro em Casa')
 await expect(card).toContainText('15 séries · aproximadamente 15 min')
 await expect(page.locator('.ultimo .letra')).toHaveText('A')

@@ -212,7 +212,7 @@ async function exportarPendenciasInterno(): Promise<{ enviadas: number; erros: n
     const dur = Math.max(60, Math.round((new Date(s.finalizadaEm).getTime() - new Date(s.iniciadaEm).getTime()) / 1000))
     const body = new URLSearchParams({
       // padrão único de nome no Strava; mudou aqui, mudou em todo lugar
-      name: s.nome || nomeTreino(treino, !s.programaABC),
+      name: s.nome || nomeTreino(treino, !s.programaABC, !!s.programaABC && s.programaABCRevisao !== 4),
       type: 'WeightTraining',
       // o Strava lê este campo como horário LOCAL do atleta; mandar o ISO em UTC
       // fazia a atividade aparecer 3h adiantada
@@ -222,7 +222,7 @@ async function exportarPendenciasInterno(): Promise<{ enviadas: number; erros: n
         return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
       })(),
       elapsed_time: String(dur),
-      description: `${s.nome || nomeTreino(treino, !s.programaABC)} · ${s.seriesFeitas}/${s.seriesTotal} séries · volume ${s.volumeKg} kg`,
+      description: `${s.nome || nomeTreino(treino, !s.programaABC, !!s.programaABC && s.programaABCRevisao !== 4)} · ${s.seriesFeitas}/${s.seriesTotal} séries · volume ${s.volumeKg} kg`,
     })
     try {
       const resp = await fetch('https://www.strava.com/api/v3/activities', {

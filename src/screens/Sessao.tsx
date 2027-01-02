@@ -2,7 +2,7 @@ import ComoFazer from '../components/ComoFazer'
 import { useCalistenia } from '../logic/dadosCalistenia'
 import { exerciciosIniciados, rotulo } from '../logic/calistenia'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CALISTENIA, EXERCICIOS, EXERCICIOS_LEGADO, EXERCICIOS_ABC_V1, EXERCICIOS_ABC_V2, duracaoTreino, nomeTreino, repsNum, type IdTreino } from '../logic/programa'
+import { CALISTENIA, EXERCICIOS, EXERCICIOS_LEGADO, EXERCICIOS_ABC_V1, EXERCICIOS_ABC_V2, EXERCICIOS_ABC_V3, duracaoTreino, nomeTreino, repsNum, type IdTreino } from '../logic/programa'
 import { COR_TREINO } from '../logic/cores'
 import { db } from '../db/schema'
 
@@ -20,6 +20,7 @@ interface Props {
   legado?: boolean
   abcV1?: boolean
   abcV2?: boolean
+  abcV3?: boolean
   onFim: () => void
 }
 
@@ -42,9 +43,9 @@ function fmt(seg: number): string {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false, abcV2 = false, onFim }: Props) {
+export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false, abcV2 = false, abcV3 = false, onFim }: Props) {
   const corporal = letra === 'calistenia'
-  const exercicios = corporal ? CALISTENIA : (legado ? EXERCICIOS_LEGADO : abcV1 ? EXERCICIOS_ABC_V1 : abcV2 ? EXERCICIOS_ABC_V2 : EXERCICIOS)[letra]
+  const exercicios = corporal ? CALISTENIA : (legado ? EXERCICIOS_LEGADO : abcV1 ? EXERCICIOS_ABC_V1 : abcV2 ? EXERCICIOS_ABC_V2 : abcV3 ? EXERCICIOS_ABC_V3 : EXERCICIOS)[letra]
   const cor = COR_TREINO[letra]
   const totalSets = exercicios.reduce((s, e) => s + e.series, 0)
 
@@ -212,15 +213,15 @@ export default function Sessao({ letra, sessaoId, legado = false, abcV1 = false,
       </div>
 
       <div className="wrap" style={{ paddingBottom: 24 }}>
-        <div className="eyebrow" style={{ marginBottom: 4 }}>{nomeTreino(letra, legado)}</div>
+        <div className="eyebrow" style={{ marginBottom: 4 }}>{nomeTreino(letra, legado, abcV1 || abcV2 || abcV3)}</div>
         {corporal && (
           <p className="g-nota" role="note">
             Complemento opcional, sem impacto. Peso corporal. Técnica controlada, sem pressa e sem chegar à falha.
-            Evite em dias de corrida, antes do B ou em dias seguidos de superiores.
+            Evite em dias de corrida, antes do treino de pernas ou em dias seguidos de superiores.
             Pode finalizar a qualquer momento. <b>Pare se houver dor, instabilidade ou piora dos sintomas.</b>
           </p>
         )}
-        {!corporal && !legado && <p className="g-nota">{duracaoTreino(letra, abcV1)} com aquecimento e transições. Técnica controlada, carga confortável, sem pressa e sem forçar até a falha. No treino B, use apenas movimentos e amplitudes liberados pelo profissional de saúde. Pare se houver dor, instabilidade ou piora de sintomas; não force para completar a ficha.</p>}
+        {!corporal && !legado && <p className="g-nota">{duracaoTreino(letra, abcV1, abcV2 || abcV3)} com aquecimento e transições. Técnica controlada, carga confortável, sem pressa e sem forçar até a falha. No treino {abcV1 || abcV2 || abcV3 ? 'B' : 'D'}, use apenas movimentos e amplitudes liberados pelo profissional de saúde. Pare se houver dor, instabilidade ou piora de sintomas; não force para completar a ficha.</p>}
 
         {exercicios.map((e) => {
           const feitasEx = Array.from({ length: e.series }, (_, i) => feitas.has(`${e.nome}|${i + 1}`))

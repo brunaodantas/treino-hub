@@ -52,3 +52,12 @@ test('o objetivo opcional mede exercícios distintos e aceita desmarcação', ()
   feitas.add('Dead Bug|3')
   assert.equal(exerciciosIniciados(feitas), 4)
 })
+
+test('ABCD: B é superior e D é perna; histórico ABC mantém sentido antigo', () => {
+  const novo = (treino, d=12) => ({...registro(treino,d), programaABCRevisao:4})
+  assert.equal(avaliar([novo('B')]).nivel,'vermelho')
+  assert.match(avaliar([novo('B')]).amanha,/Superiores/)
+  assert.equal(avaliar([novo('D')]).nivel,'vermelho')
+  assert.equal(avaliar([novo('D',11)]).nivel,'amarelo')
+  assert.equal(avaliar([registro('B',11)]).nivel,'amarelo')
+})
